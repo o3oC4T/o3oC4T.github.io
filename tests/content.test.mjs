@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { profile, icons, cards, research, ctf, rubiya, team, honors, education } from '../docs/content.js';
+import { profile, icons, cards, research, ctf, ctfActivities, rubiya, team, honors, resumeHighlights, education } from '../docs/content.js';
 
 test('six approved archive cards have matching icons and neon-pastel accents', () => {
   assert.deepEqual(cards.map(card => card.label), ['Research', 'CTF', 'RubiyaLAB', 'Team o3o', 'Honors', 'Education']);
@@ -11,10 +11,10 @@ test('six approved archive cards have matching icons and neon-pastel accents', (
 });
 test('provided research roles, record counts and dates are retained', () => {
   assert.deepEqual(research.map(p => [p.number, p.role]), [['202', 'Co-First Author'], ['200', 'Co-Second Author']]);
-  assert.equal(ctf.length, 7);
+  assert.equal(ctf.length, 10);
   assert.equal(rubiya.length, 12);
-  assert.equal(team.length, 6);
-  assert.equal(honors.length, 6);
+  assert.equal(team.length, 10);
+  assert.equal(honors.length, 10);
   assert.equal(education.length, 9);
   assert.equal(education[0].period, '2026 — 현재');
   assert.equal(rubiya.find(r => r.name === 'LilacCTF 2026').result, '21st place');
@@ -26,6 +26,44 @@ test('personal contact information is exact; no assumed LinkedIn', () => {
   assert.equal(profile.instagram, 'https://www.instagram.com/ilh_sh/');
   assert.equal(profile.discord, 'you_me._.');
   assert.equal(profile.linkedin, undefined);
+});
+test('November Notion additions preserve results, teams and award-granting organizations', () => {
+  const records = [...ctf, ...team, ...honors];
+  const expected = [
+    ['울산모의해킹대회', 'Final 대상', 'IR 부문 Finalist · 과학기술정보통신부 장관 및 부총리상'],
+    ['HITCON 2026 CTF', '4th place', 'KHCA'],
+    ['ACDC 2026', 'Finalist', 'General division'],
+    ['Digital Forensic Challenge (DFC) 2026', '학생부문 우승', '한국정보보호협회장상'],
+    ['KDFS 2026', '장려상', '한국디지털포렌식협회장상'],
+    ['충청권 바이오헬스 경진대회', '우수상', '한국보건산업진흥원장상'],
+    ['upstage hackathon', '우수상', undefined],
+    ['kBxAc CTF', 'Winner · 1st place', undefined],
+    ['INIT CTF', '3rd place', undefined],
+    ['WolvCTF 2026', '2nd place', undefined],
+    ['Crate-CTF 2026', '2nd place', undefined],
+    ['Black Hat MEA 2026', '3rd place', 'team Naver cloud'],
+    ['ASIS CTF Quals 2026', '3rd place', 'team 세상에이란일이'],
+    ['HackTheon Sejong 2026', '우수상', 'Finalist · 한국과학기술정보연구원장상'],
+  ];
+  for (const [name, result, note] of expected) {
+    const matches = records.filter(record => record.name === name);
+    assert.equal(matches.length, 1, name);
+    assert.deepEqual([matches[0].result, matches[0].note], [result, note], name);
+  }
+  assert.ok(cards.find(card => card.id === 'team-o3o').meta.includes(`${team.length} Results`));
+});
+test('organizing and union roles remain distinct and résumé highlights reference named records', () => {
+  assert.deepEqual(ctfActivities.map(activity => [activity.name, activity.role]), [
+    ['POKA 2026', 'CTF Organizing'], ['Korea Hacking Club alliance (KHCA)', 'Leader'],
+  ]);
+  assert.equal(ctfActivities[0].note, '포스텍·카이스트 학생대제전');
+  assert.deepEqual(ctfActivities[1].clubs, ['o3o', 'ASC', 'SecurityFirst', 'SINE', 'SWUFORCE', 'Hacklipse', 'HASH', 'HacKHU', 'Whois(CheongA)', 'SecurityFACT', 'Grape', 'Security Factorial', 'SSG', 'HackerLogin', 'KUality', 'SSH', 'BLACKCAT']);
+  assert.equal(resumeHighlights.length, 10);
+  assert.equal(new Set(resumeHighlights).size, 10);
+  for (const record of resumeHighlights) assert.ok([...ctf, ...team, ...honors].includes(record));
+  for (const name of ['울산모의해킹대회', 'Digital Forensic Challenge (DFC) 2026', 'HITCON 2026 CTF', 'KDFS 2026', 'DEFCON 34', 'MntcrlCTF 2026']) {
+    assert.ok(resumeHighlights.some(record => record.name === name), name);
+  }
 });
 test('scene identity and rainbow slot are personalized, motion constants intact', async () => {
   const scene = await readFile(new URL('../docs/assets/archive-scene.js', import.meta.url), 'utf8');

@@ -1,4 +1,5 @@
 // Personal content from Yeong Choi's supplied Notion portfolio.
+// Synced 2026-11-24 from Portfolio (last edited 2026-11-23) and its KHCA club list.
 // Unknown dates, placements, abstracts, and links are intentionally omitted.
 import { theme } from './theme.js';
 export const profile = {
@@ -42,12 +43,23 @@ export const research = [
 
 export const ctf = [
   { name: 'DEFCON 34', result: '7th place', note: 'Jinddabi’s · Finalist · Leader', featured: true },
-  { name: 'Black Hat MEA 2026', result: '3rd place', featured: true },
-  { name: 'ASIS CTF Quals 2026', result: '3rd place', featured: true },
+  { name: '울산모의해킹대회', result: 'Final 대상', note: 'IR 부문 Finalist · 과학기술정보통신부 장관 및 부총리상', featured: true },
+  { name: 'Black Hat MEA 2026', result: '3rd place', note: 'team Naver cloud', featured: true },
+  { name: 'ASIS CTF Quals 2026', result: '3rd place', note: 'team 세상에이란일이', featured: true },
+  { name: 'HITCON 2026 CTF', result: '4th place', note: 'KHCA' },
   { name: 'INCOGNITO CTF QUALS 2026', result: '최우수상' },
-  { name: 'HackTheon Sejong 2026', result: '우수상', note: 'Finalist' },
+  { name: 'HackTheon Sejong 2026', result: '우수상', note: 'Finalist · 한국과학기술정보연구원장상' },
   { name: 'CCE 2026', result: 'Finalist' },
+  { name: 'ACDC 2026', result: 'Finalist', note: 'General division' },
   { name: '대구사이버공격방어대회', result: 'Finalist' },
+];
+
+export const ctfActivities = [
+  { name: 'POKA 2026', category: 'CTF ORGANIZING', role: 'CTF Organizing', note: '포스텍·카이스트 학생대제전' },
+  {
+    name: 'Korea Hacking Club alliance (KHCA)', category: 'UNIVERSITY CLUB UNION', role: 'Leader',
+    clubs: ['o3o', 'ASC', 'SecurityFirst', 'SINE', 'SWUFORCE', 'Hacklipse', 'HASH', 'HacKHU', 'Whois(CheongA)', 'SecurityFACT', 'Grape', 'Security Factorial', 'SSG', 'HackerLogin', 'KUality', 'SSH', 'BLACKCAT'],
+  },
 ];
 
 export const rubiya = [
@@ -67,6 +79,10 @@ export const rubiya = [
 
 export const team = [
   { name: 'MntcrlCTF 2026', result: 'Winner · 1st place', featured: true },
+  { name: 'kBxAc CTF', result: 'Winner · 1st place', featured: true },
+  { name: 'WolvCTF 2026', result: '2nd place' },
+  { name: 'Crate-CTF 2026', result: '2nd place' },
+  { name: 'INIT CTF', result: '3rd place' },
   { name: 'NCTF', result: '3rd place' },
   { name: 'PutcCTF 2026', result: '3rd place' },
   { name: 'TaipanByte CTF', result: '11th place' },
@@ -75,13 +91,31 @@ export const team = [
 ];
 
 export const honors = [
+  { name: 'Digital Forensic Challenge (DFC) 2026', result: '학생부문 우승', note: '한국정보보호협회장상', featured: true },
   { name: '2026 한국산업단지공단 모의 해킹메일 경진대회', result: '특상 · 1등', featured: true },
+  { name: 'KDFS 2026', result: '장려상', note: '한국디지털포렌식협회장상' },
+  { name: '충청권 바이오헬스 경진대회', result: '우수상', note: '한국보건산업진흥원장상' },
+  { name: 'upstage hackathon', result: '우수상' },
   { name: 'HDFC 2026', result: '우수상' },
   { name: 'Sejong AX hackathon', result: 'Excellence Award' },
   { name: '제 10회 정보보호영재교육원 개인전', result: '장려상 · 7등' },
   { name: '제 10회 정보보호영재교육원 경진대회', result: '장려상 · 5등' },
   { name: '제 9회 정보보호영재교육원 개인전', result: '노력상 · 11등' },
 ];
+
+// Use named records so insertions cannot silently change the résumé highlights.
+export const resumeHighlights = [
+  '울산모의해킹대회',
+  'Digital Forensic Challenge (DFC) 2026',
+  'DEFCON 34',
+  'Black Hat MEA 2026',
+  'ASIS CTF Quals 2026',
+  'HITCON 2026 CTF',
+  'INCOGNITO CTF QUALS 2026',
+  'KDFS 2026',
+  '2026 한국산업단지공단 모의 해킹메일 경진대회',
+  'MntcrlCTF 2026',
+].map(name => [...ctf, ...honors, ...team].find(record => record.name === name));
 
 export const education = [
   { period: '2026 — 현재', school: '고려대학교', course: '인공지능사이버보안학과 · 재학', current: true },
@@ -97,9 +131,9 @@ export const education = [
 
 export const cards = [
   { id: 'research', label: 'Research', symbol: 'document', accent: 'pink', color: theme.colors.pink, eyebrow: 'PAPERS & POSTERS', subtitle: '근거를 연결하는 보안 연구.', description: 'WISA 2026 Poster Session의 두 연구와 저자 역할을 소개합니다.', meta: ['WISA 2026', '2 Posters', 'AI × Security'] },
-  { id: 'ctf', label: 'CTF', symbol: 'trophy', accent: 'sky', color: theme.colors.sky, eyebrow: 'CAPTURE THE FLAG', subtitle: '문제를 풀고, 한계를 넓히다.', description: '국내외 보안 경진대회에서의 본선 진출과 수상 기록입니다.', meta: ['Competitions', 'Finals', 'Awards'] },
+  { id: 'ctf', label: 'CTF', symbol: 'trophy', accent: 'sky', color: theme.colors.sky, eyebrow: 'CAPTURE THE FLAG', subtitle: '문제를 풀고, 한계를 넓히다.', description: '국내외 보안 경진대회의 성적과 CTF 운영, 대학 해킹 동아리 연합 활동입니다.', meta: ['Competitions', 'Organizing', 'Community'] },
   { id: 'rubiyalab', label: 'RubiyaLAB', symbol: 'nodes', accent: 'lilac', color: theme.colors.lilac, eyebrow: 'TEAM / MEMBER', subtitle: '함께 풀어낸 기록.', description: 'RubiyaLAB CTF 팀원으로 참여한 대회와 팀의 성적입니다.', meta: ['CTF Team', 'Member', '12 Results'] },
-  { id: 'team-o3o', label: 'Team o3o', symbol: 'flag', accent: 'peach', color: theme.colors.peach, eyebrow: 'ACADEMIC TEAM / LEADER', subtitle: '팀과 함께 만드는 다음 단계.', description: '학술팀 Team o3o의 리더로 활동하며 쌓은 대회 기록입니다.', meta: ['Academic Team', 'Leader', '6 Results'] },
+  { id: 'team-o3o', label: 'Team o3o', symbol: 'flag', accent: 'peach', color: theme.colors.peach, eyebrow: 'ACADEMIC TEAM / LEADER', subtitle: '팀과 함께 만드는 다음 단계.', description: '학술팀 Team o3o의 리더로 활동하며 쌓은 대회 기록입니다.', meta: ['Academic Team', 'Leader', `${team.length} Results`] },
   { id: 'honors', label: 'Honors', symbol: 'medal', accent: 'mint', color: theme.colors.mint, eyebrow: 'RECOGNITION & ACTIVITIES', subtitle: '배움이 성과로 이어지는 순간.', description: '정보보호 영재교육, 보안 경진대회, 해커톤의 수상과 그 밖의 활동입니다.', meta: ['Awards', 'Hackathon', 'Activities'] },
   { id: 'education', label: 'Education', symbol: 'book', accent: 'rainbow', color: theme.colors.rainbow, eyebrow: 'LEARNING / 2018 — PRESENT', subtitle: '호기심에서 시작한 여정.', description: '과학 영재교육에서 인공지능사이버보안 전공까지, 배움의 기록입니다.', meta: ['Korea University', 'AICS', '2026 — Present'] },
 ];
@@ -112,7 +146,7 @@ export const detailCopy = {
   },
   ctf: {
     subtitle: 'Solving challenges. Pushing the limits.',
-    description: 'Finalist appearances and awards in domestic and international cybersecurity competitions.',
+    description: 'Results from domestic and international cybersecurity competitions, alongside CTF organizing and university hacking club alliance activities.',
   },
   rubiyalab: {
     subtitle: 'A record of challenges solved together.',

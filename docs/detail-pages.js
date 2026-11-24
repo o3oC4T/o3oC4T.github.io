@@ -1,4 +1,4 @@
-import { cards, detailCopy, research, ctf, rubiya, team, honors, education } from './content.js?v=20260929-terminal';
+import { cards, detailCopy, research, ctf, ctfActivities, rubiya, team, honors, education } from './content.js?v=20261124-content';
 import { artStyles, renderTitleArt } from './title-art.js?v=20260930-ascii';
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -25,7 +25,9 @@ function sectionContents(id) {
       return section('selected work', research.map((paper, i) => workItem(i, paper.title, paper.venue,
         `<p>Poster No. ${escape(paper.number)}</p><p class="terminal-authorship"><span aria-hidden="true">▸ </span><mark>${escape(paper.role)}</mark></p><p class="terminal-branch"><span aria-hidden="true">└─ </span>${paper.tags.map(escape).join(' · ')}</p>`)).join(''));
     case 'ctf':
-      return section('competition results', results(ctf));
+      return section('organizing & community', ctfActivities.map((activity, i) => workItem(i, activity.name, activity.category,
+        `<p><mark>${escape(activity.role)}</mark></p>${activity.note ? `<p class="terminal-branch"><span aria-hidden="true">└─ </span>${escape(activity.note)}</p>` : ''}${activity.clubs ? `<p class="terminal-branch"><span aria-hidden="true">└─ </span>${activity.clubs.map(escape).join(' · ')}</p>` : ''}`)).join(''))
+        + section('competition results', results(ctf));
     case 'rubiyalab':
       return section('selected work', workItem(0, 'RubiyaLAB', 'CTF TEAM', '<p>CTF Member</p>')
         + workItem(1, 'def-cam CTF (D-CTF) Quals', 'EXPEDITION', '<p>RubiyaLAB 원정대 활동</p>'))

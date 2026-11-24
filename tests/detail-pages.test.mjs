@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { cards, detailCopy, research, ctf, rubiya, team, honors, education } from '../docs/content.js';
+import { cards, detailCopy, research, ctf, ctfActivities, rubiya, team, honors, education } from '../docs/content.js';
 import { titleArt, artStyles, artGlyphs, renderTitleArt } from '../docs/title-art.js';
 import { renderDetailPage, updateDetailProgress } from '../docs/detail-pages.js';
 
@@ -93,6 +93,14 @@ test('research and team roles use numbered work entries; every result remains in
     }
   }
   assert.ok(pages[2].includes('CTF Member'));
+  assert.ok(pages[1].includes('organizing &amp; community'));
+  assert.equal((pages[1].match(/<article class="terminal-work"/g) || []).length, ctfActivities.length);
+  for (const activity of ctfActivities) {
+    for (const value of [activity.name, activity.category, activity.role, activity.note, ...(activity.clubs || [])].filter(Boolean)) {
+      assert.ok(pages[1].includes(escape(value)), value);
+    }
+    for (const index of [0, 2, 3, 4, 5]) assert.ok(!pages[index].includes(escape(activity.name)));
+  }
   assert.ok(pages[2].includes('def-cam CTF (D-CTF) Quals'));
   assert.ok(pages[3].includes('Academic Team · <mark>Leader</mark>'));
   assert.ok(pages[4].includes('모두의 창업 1기'));

@@ -1,7 +1,7 @@
-import { profile, icons, cards, research, ctf, team, honors, education } from './content.js?v=20260929-terminal';
+import { profile, icons, cards, research, ctfActivities, resumeHighlights, education } from './content.js?v=20261124-content';
 import { theme } from './theme.js';
 import { createCaptionScramble } from './caption-scramble.js?v=20260921-hover';
-import { renderDetailPage, updateDetailProgress } from './detail-pages.js?v=20260930-c4t-host';
+import { renderDetailPage, updateDetailProgress } from './detail-pages.js?v=20261124-content';
 import { mountTitleArt } from './title-art-effects.js?v=20260930-ascii';
 import { createTouchCursor } from './touch-cursor.js?v=20260930-cursor36';
 import { createArchiveLoader } from './loader.js?v=20260930-loader';
@@ -160,7 +160,7 @@ function openCard(index, trigger) {
 }
 
 function aboutContent() {
-  return `<div class="about-eyebrow">ABOUT / YEONG CHOI</div><h2>최영<span class="about-english">Yeong Choi</span></h2><div class="yc-portrait"><img src="/assets/profile-cat.jpg" width="400" height="400" alt="최영의 고양이 프로필 사진" decoding="async"><small>FORENSICS · AI · CTF</small></div><p>고려대학교 인공지능사이버보안학과에 재학 중인 최영입니다. 디지털 포렌식과 사고 대응, AI를 중심으로 공부하고 연구합니다.</p><p>RubiyaLAB의 CTF 팀원, 학술팀 Team o3o의 리더로 활동하고 있습니다.</p>${tagList(['Korea Univ AICS', 'RubiyaLAB', 'Team o3o'])}<div class="about-links"><a href="mailto:${profile.email}">Email ↗</a><a href="${profile.github}" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="${profile.instagram}" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div>`;
+  return `<div class="about-eyebrow">ABOUT / YEONG CHOI</div><h2>최영<span class="about-english">Yeong Choi</span></h2><div class="yc-portrait"><img src="/assets/profile-cat.jpg" width="400" height="400" alt="최영의 고양이 프로필 사진" decoding="async"><small>FORENSICS · AI · CTF</small></div><p>고려대학교 인공지능사이버보안학과에 재학 중인 최영입니다. 디지털 포렌식과 사고 대응, AI를 중심으로 공부하고 연구합니다.</p><p>RubiyaLAB의 CTF 팀원이며, 학술팀 Team o3o와 대학 해킹 동아리 연합 KHCA의 리더로 활동하고 있습니다.</p>${tagList(['Korea Univ AICS', 'RubiyaLAB', 'Team o3o', 'KHCA'])}<div class="about-links"><a href="mailto:${profile.email}">Email ↗</a><a href="${profile.github}" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="${profile.instagram}" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div>`;
 }
 
 function setAbout(visible) {
@@ -181,7 +181,7 @@ function openAbout(trigger) {
 
 function openResume(trigger) {
   dialogKind = 'resume';
-  dialog.innerHTML = `${topbar('YEONG CHOI / RÉSUMÉ')}<article class="info-body resume-sheet"><header class="resume-heading"><div><p class="section-eyebrow">DFIR · AI · CTF</p><h1 id="dialog-title">Yeong Choi<span>최영</span></h1><p>고려대학교 인공지능사이버보안학과</p></div><button class="outline-button print-button" data-action="print">인쇄 / PDF 저장 ↗</button></header><div class="resume-contact"><a href="mailto:${profile.email}">${profile.email}</a><a href="mailto:${profile.universityEmail}">${profile.universityEmail}</a><a href="${profile.github}" target="_blank" rel="noopener noreferrer">github.com/o3oC4T ↗</a></div><section><h2>Research</h2>${research.map(paper => `<div class="resume-paper"><h3>${escape(paper.title)}</h3><p>${paper.venue} · Poster No. ${paper.number}</p><strong>${paper.role}</strong></div>`).join('')}</section><section><h2>Selected achievements</h2>${recordList([ctf[0], ctf[1], ctf[2], ctf[3], honors[0], team[0]])}</section><section><h2>Teams & activities</h2><div class="resume-roles"><div><h3>RubiyaLAB</h3><p>CTF Member</p></div><div><h3>Team o3o</h3><p>Academic Team · Leader</p></div><div><h3>모두의 창업</h3><p>1기</p></div></div></section><section><h2>Education</h2>${educationList()}</section><footer class="resume-note">전체 대회 기록은 CTF · RubiyaLAB · Team o3o · Honors 카드에서 확인할 수 있습니다.</footer></article>`;
+  dialog.innerHTML = `${topbar('YEONG CHOI / RÉSUMÉ')}<article class="info-body resume-sheet"><header class="resume-heading"><div><p class="section-eyebrow">DFIR · AI · CTF</p><h1 id="dialog-title">Yeong Choi<span>최영</span></h1><p>고려대학교 인공지능사이버보안학과</p></div><button class="outline-button print-button" data-action="print">인쇄 / PDF 저장 ↗</button></header><div class="resume-contact"><a href="mailto:${profile.email}">${profile.email}</a><a href="mailto:${profile.universityEmail}">${profile.universityEmail}</a><a href="${profile.github}" target="_blank" rel="noopener noreferrer">github.com/o3oC4T ↗</a></div><section><h2>Research</h2>${research.map(paper => `<div class="resume-paper"><h3>${escape(paper.title)}</h3><p>${paper.venue} · Poster No. ${paper.number}</p><strong>${paper.role}</strong></div>`).join('')}</section><section><h2>Selected achievements</h2>${recordList(resumeHighlights)}</section><section><h2>Teams & activities</h2><div class="resume-roles"><div><h3>RubiyaLAB</h3><p>CTF Member</p></div><div><h3>Team o3o</h3><p>Academic Team · Leader</p></div>${ctfActivities.map(activity => `<div><h3>${escape(activity.name)}</h3><p>${escape(activity.role)}${activity.note ? `<br>${escape(activity.note)}` : ''}</p></div>`).join('')}<div><h3>모두의 창업</h3><p>1기</p></div></div></section><section><h2>Education</h2>${educationList()}</section><footer class="resume-note">전체 대회 기록은 CTF · RubiyaLAB · Team o3o · Honors 카드에서 확인할 수 있습니다.</footer></article>`;
   openDialog('resume', trigger);
 }
 

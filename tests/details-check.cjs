@@ -4,13 +4,15 @@ const fs = require('node:fs/promises');
 const base = process.argv[2] || 'http://127.0.0.1:4173';
 
 (async () => {
-  const { cards, detailCopy } = await import('../docs/content.js');
+  const { cards, detailCopy, ctf, ctfActivities, rubiya, team, honors, education, resumeHighlights } = await import('../docs/content.js');
+  const recordsByCard = [[], ctf, rubiya, team, honors, education];
   await fs.mkdir('test-results', { recursive: true });
   const browser = await chromium.launch({ headless: true });
   const errors = [], failedResponses = [];
   try {
     for (const width of [1280, 768, 390, 320]) {
       const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce', isMobile: width <= 760, hasTouch: width <= 760 });
+      page.setDefaultTimeout(15000);
       page.on('pageerror', error => errors.push(error.message));
       page.on('response', response => { if (response.status() >= 400) failedResponses.push(response.url()); });
       // Isolate detail rendering from slow software WebGL. The full browser
@@ -42,8 +44,18 @@ const base = process.argv[2] || 'http://127.0.0.1:4173';
           return art.width > 0 && art.left >= bounds.left - 1 && art.right <= bounds.right + 1;
         }));
         assert.equal(await page.locator('.terminal-cursor').evaluate(element => getComputedStyle(element).animationName), 'none');
-        const expectedRows = [0, 7, 12, 6, 6, 9][index];
+        const expectedRows = recordsByCard[index].length;
         assert.equal(await page.locator('.terminal-history-row').count(), expectedRows);
+        const detailText = await dialog.innerText();
+        for (const record of recordsByCard[index]) {
+          for (const value of [record.name, record.result, record.note, record.school, record.course].filter(Boolean)) assert.ok(detailText.includes(value), value);
+        }
+        if (card.id === 'ctf') {
+          assert.equal(await page.locator('.terminal-work').count(), ctfActivities.length);
+          for (const activity of ctfActivities) {
+            for (const value of [activity.name, activity.role, activity.note, ...(activity.clubs || [])].filter(Boolean)) assert.ok(detailText.includes(value), value);
+          }
+        }
         if (width === 1280 || width === 390) await page.screenshot({ path: `test-results/detail-${card.id}-${width}.png` });
         await dialog.evaluate(element => { element.scrollTop = element.scrollHeight; });
         await page.waitForFunction(() => document.querySelector('.terminal-percent').textContent === '100%');
@@ -59,7 +71,26 @@ const base = process.argv[2] || 'http://127.0.0.1:4173';
       await page.getByRole('button', { name: 'Résumé', exact: true }).click();
       assert.equal(await page.locator('.terminal-title-art').count(), 0);
       assert.ok((await page.locator('dialog').innerText()).includes('Co-First Author'));
+      const resumeText = await page.locator('.resume-sheet').innerText();
+      for (const record of resumeHighlights) {
+        for (const value of [record.name, record.result, record.note].filter(Boolean)) assert.ok(resumeText.includes(value), value);
+      }
+      for (const activity of ctfActivities) assert.ok(resumeText.includes(activity.name));
+      assert.equal(await page.locator('.resume-roles > div').count(), 5);
+      assert.ok(await page.locator('dialog').evaluate(element => element.scrollWidth <= element.clientWidth + 1), `Résumé overflow at ${width}px`);
+      await page.emulateMedia({ media: 'print' });
+      assert.ok(await page.locator('.resume-sheet').isVisible());
+      assert.ok((await page.locator('.resume-sheet').innerText()).includes('한국정보보호협회장상'));
+      await page.emulateMedia({ media: 'screen' });
       await page.keyboard.press('Escape');
+      await page.waitForFunction(() => document.querySelector('.archive-page').dataset.homeIdle === 'true');
+      assert.ok((await page.locator('#about-scene').textContent()).includes('대학 해킹 동아리 연합 KHCA의 리더'));
+      if (width <= 760) {
+        await page.getByRole('button', { name: 'About me', exact: true }).click();
+        assert.ok((await page.locator('dialog').innerText()).includes('대학 해킹 동아리 연합 KHCA의 리더'));
+        assert.ok(await page.locator('dialog').evaluate(element => element.scrollWidth <= element.clientWidth + 1), `About overflow at ${width}px`);
+        await page.keyboard.press('Escape');
+      }
       await page.close();
       console.log(`All six detail pages: ${width}px, content, overflow, navigation, progress and résumé isolation passed.`);
     }
