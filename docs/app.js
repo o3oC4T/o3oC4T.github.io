@@ -1,4 +1,5 @@
-import { profile, icons, cards, research, ctfActivities, resumeHighlights, education } from './content.js?v=20261124-content';
+import { profile, icons, cards } from './content.js?v=20261124-content';
+import { renderResume, resumeCopy } from './resume.js?v=20261124-i18n';
 import { theme } from './theme.js';
 import { createCaptionScramble } from './caption-scramble.js?v=20260921-hover';
 import { renderDetailPage, updateDetailProgress } from './detail-pages.js?v=20261124-content';
@@ -29,6 +30,7 @@ captionScramble.set('', '', { animate: false });
 let selectCard, disposeScene, disposeDetailArt, opener, dialogKind;
 let sceneFailed = false, finishedLoading = false, pickerIndex = 0;
 let pickerScrollTarget = null;
+let resumeLanguage = 'ko', printDocumentTitle;
 
 const state = {
   cards, about: false, contact: false, paused: false, hovered: null,
@@ -90,14 +92,6 @@ function showSceneError() {
   revealArchive();
 }
 
-function recordList(records) {
-  return `<ol class="record-list">${records.map((record, i) => `<li${record.featured ? ' class="featured-record"' : ''}><span class="record-number">${number(i)}</span><div><h3>${escape(record.name)}</h3>${record.note ? `<p>${escape(record.note)}</p>` : ''}</div><strong>${escape(record.result)}</strong></li>`).join('')}</ol>`;
-}
-
-function educationList() {
-  return `<ol class="education-list">${education.map(item => `<li${item.current ? ' class="current-education"' : ''}><span class="education-period">${escape(item.period)}</span><div><h3>${escape(item.school)}${item.current ? '<span class="current-label">CURRENT</span>' : ''}</h3><p>${escape(item.course)}</p></div></li>`).join('')}</ol>`;
-}
-
 function openDialog(kind, trigger) {
   cursorTrail.hide();
   disposeDetailArt?.();
@@ -105,6 +99,7 @@ function openDialog(kind, trigger) {
   captionScramble.finish();
   if (!dialog.open) opener = trigger || document.activeElement;
   dialogKind = kind;
+  if (kind !== 'resume') dialog.removeAttribute('lang');
   state.paused = true;
   page.dataset.homeIdle = 'false';
   dialog.className = kind === 'card' ? 'archive-detail terminal-detail' : `info-dialog ${kind}-dialog`;
@@ -128,6 +123,7 @@ dialog.addEventListener('scroll', () => {
 
 function closeDialog() { if (dialog.open) dialog.close(); }
 dialog.addEventListener('close', () => {
+  restorePrintTitle();
   cursorTrail.hide();
   touchCursor.hide();
   disposeDetailArt?.();
@@ -179,11 +175,26 @@ function openAbout(trigger) {
   } else setAbout(!state.about);
 }
 
-function openResume(trigger) {
+function openResume(trigger, language = resumeLanguage) {
+  if (!Object.hasOwn(resumeCopy, language)) return;
+  resumeLanguage = language;
   dialogKind = 'resume';
-  dialog.innerHTML = `${topbar('YEONG CHOI / RÉSUMÉ')}<article class="info-body resume-sheet"><header class="resume-heading"><div><p class="section-eyebrow">DFIR · AI · CTF</p><h1 id="dialog-title">Yeong Choi<span>최영</span></h1><p>고려대학교 인공지능사이버보안학과</p></div><button class="outline-button print-button" data-action="print">인쇄 / PDF 저장 ↗</button></header><div class="resume-contact"><a href="mailto:${profile.email}">${profile.email}</a><a href="mailto:${profile.universityEmail}">${profile.universityEmail}</a><a href="${profile.github}" target="_blank" rel="noopener noreferrer">github.com/o3oC4T ↗</a></div><section><h2>Research</h2>${research.map(paper => `<div class="resume-paper"><h3>${escape(paper.title)}</h3><p>${paper.venue} · Poster No. ${paper.number}</p><strong>${paper.role}</strong></div>`).join('')}</section><section><h2>Selected achievements</h2>${recordList(resumeHighlights)}</section><section><h2>Teams & activities</h2><div class="resume-roles"><div><h3>RubiyaLAB</h3><p>CTF Member</p></div><div><h3>Team o3o</h3><p>Academic Team · Leader</p></div>${ctfActivities.map(activity => `<div><h3>${escape(activity.name)}</h3><p>${escape(activity.role)}${activity.note ? `<br>${escape(activity.note)}` : ''}</p></div>`).join('')}<div><h3>모두의 창업</h3><p>1기</p></div></div></section><section><h2>Education</h2>${educationList()}</section><footer class="resume-note">전체 대회 기록은 CTF · RubiyaLAB · Team o3o · Honors 카드에서 확인할 수 있습니다.</footer></article>`;
+  dialog.lang = language;
+  dialog.innerHTML = renderResume(language);
   openDialog('resume', trigger);
 }
+
+function restorePrintTitle() {
+  if (printDocumentTitle === undefined) return;
+  document.title = printDocumentTitle;
+  printDocumentTitle = undefined;
+}
+window.addEventListener('beforeprint', () => {
+  if (!dialog.open || dialogKind !== 'resume') return;
+  if (printDocumentTitle === undefined) printDocumentTitle = document.title;
+  document.title = resumeCopy[resumeLanguage].printTitle;
+});
+window.addEventListener('afterprint', restorePrintTitle);
 
 function openContact(trigger) {
   dialogKind = 'contact';
@@ -263,6 +274,16 @@ updatePicker(0, false);
 document.addEventListener('click', async event => {
   const button = event.target.closest('button');
   if (!button) return;
+  if (button.dataset.resumeLanguage && dialogKind === 'resume') {
+    const language = button.dataset.resumeLanguage;
+    if (!Object.hasOwn(resumeCopy, language)) return;
+    if (language !== resumeLanguage) {
+      touchCursor.hide();
+      openResume(undefined, language);
+      dialog.querySelector(`[data-resume-language="${language}"]`)?.focus({ preventScroll: true });
+    }
+    return;
+  }
   if (button.dataset.select !== undefined) { selectCard?.(Number(button.dataset.select), button); return; }
   if (button.dataset.open !== undefined) return openCard(Number(button.dataset.open), button);
   if (button.dataset.picker !== undefined) return updatePicker(Number(button.dataset.picker));

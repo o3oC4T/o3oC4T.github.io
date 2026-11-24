@@ -4,7 +4,8 @@ const fs = require('node:fs/promises');
 const base = process.argv[2] || 'http://127.0.0.1:4173';
 
 (async () => {
-  const { cards, detailCopy, ctf, ctfActivities, rubiya, team, honors, education, resumeHighlights } = await import('../docs/content.js');
+  const { cards, detailCopy, ctf, ctfActivities, rubiya, team, honors, education } = await import('../docs/content.js');
+  const { getResumeData } = await import('../docs/resume.js');
   const recordsByCard = [[], ctf, rubiya, team, honors, education];
   await fs.mkdir('test-results', { recursive: true });
   const browser = await chromium.launch({ headless: true });
@@ -70,12 +71,13 @@ const base = process.argv[2] || 'http://127.0.0.1:4173';
       }
       await page.getByRole('button', { name: 'Résumé', exact: true }).click();
       assert.equal(await page.locator('.terminal-title-art').count(), 0);
-      assert.ok((await page.locator('dialog').innerText()).includes('Co-First Author'));
+      assert.ok((await page.locator('dialog').innerText()).includes('공동 제1저자'));
       const resumeText = await page.locator('.resume-sheet').innerText();
-      for (const record of resumeHighlights) {
+      const resume = getResumeData('ko');
+      for (const record of resume.achievements) {
         for (const value of [record.name, record.result, record.note].filter(Boolean)) assert.ok(resumeText.includes(value), value);
       }
-      for (const activity of ctfActivities) assert.ok(resumeText.includes(activity.name));
+      for (const activity of resume.activities) assert.ok(resumeText.includes(activity.name));
       assert.equal(await page.locator('.resume-roles > div').count(), 5);
       assert.ok(await page.locator('dialog').evaluate(element => element.scrollWidth <= element.clientWidth + 1), `Résumé overflow at ${width}px`);
       await page.emulateMedia({ media: 'print' });

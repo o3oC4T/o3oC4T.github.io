@@ -60,7 +60,7 @@ const checkProfile = async portrait => {
     await desktop.screenshot({ path: 'test-results/about.png', timeout: 30000 });
     await desktop.keyboard.press('Escape');
     await desktop.getByRole('button', { name: 'Résumé', exact: true }).click();
-    assert.ok((await desktop.locator('dialog').innerText()).includes('Co-Second Author'));
+    assert.ok((await desktop.locator('dialog').innerText()).includes('공동 제2저자'));
     await desktop.emulateMedia({ media: 'print' });
     await desktop.pdf({ path: 'test-results/resume.pdf', format: 'A4', preferCSSPageSize: true });
     await desktop.emulateMedia({ media: 'screen' });

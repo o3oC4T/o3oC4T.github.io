@@ -1,0 +1,20 @@
+/* Language controls and long translated text stay scoped to the résumé. */
+.resume-heading > div:first-child { min-width: 0; }
+.resume-actions { display: flex; flex: 0 0 auto; flex-direction: column; gap: 12px; }
+.resume-language { display: flex; border: 1px solid var(--detail-edge); border-radius: 4px; overflow: hidden; }
+.resume-language button { flex: 1; min-height: 44px; padding: 8px 14px; font-size: 14px; color: #c4a6b6; }
+.resume-language button[aria-pressed="true"] { background: var(--accent); color: #18121b; }
+.resume-language button:focus-visible { outline-offset: -4px; outline-color: #765263; }
+.resume-actions .print-button { min-height: 44px; font-size: 14px; }
+.resume-sheet .record-list strong { max-width: 14rem; white-space: normal; overflow-wrap: anywhere; }
+.resume-sheet .record-list h3, .resume-sheet .record-list p, .resume-roles > div { overflow-wrap: anywhere; min-width: 0; }
+.resume-sheet[lang="en"] .record-list h3 { word-break: normal; }
+@media (max-width: 760px) {
+  .resume-actions { width: 100%; align-items: flex-start; }
+  .resume-language { width: 100%; max-width: 280px; }
+}
+@media print {
+  .resume-actions { display: none !important; }
+  .resume-sheet .resume-heading { display: block; }
+  .resume-sheet .record-list strong { max-width: 11rem; }
+}

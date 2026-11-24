@@ -12,7 +12,8 @@
     "test:art-effects": "node tests/title-effects-check.cjs",
     "test:cursor": "node tests/cursor-check.cjs",
     "test:loader": "node tests/loader-check.cjs",
-    "test:trail": "node tests/trail-check.cjs"
+    "test:trail": "node tests/trail-check.cjs",
+    "test:resume": "node tests/resume-check.cjs"
   },
   "devDependencies": { "playwright": "1.63.0" }
 }
