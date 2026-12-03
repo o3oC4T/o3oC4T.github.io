@@ -30,7 +30,7 @@ const base = process.argv[2] || 'http://127.0.0.1:4173';
         assert.equal(await page.locator('.resume-language [aria-pressed="true"]').count(), 1);
         if (language === 'en') assert.equal(await page.evaluate(() => document.activeElement.dataset.resumeLanguage), 'en', 'Switching language retains keyboard focus');
         assert.equal(await page.locator('.resume-paper').count(), 2);
-        assert.equal(await page.locator('.resume-sheet .record-list > li').count(), 10);
+        assert.equal(await page.locator('.resume-sheet .record-list > li').count(), data.achievements.length);
         assert.equal(await page.locator('.resume-roles > div').count(), 5);
         assert.equal(await page.locator('.resume-sheet .education-list > li').count(), 9);
         const text = await sheet.innerText();

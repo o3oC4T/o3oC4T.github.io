@@ -1,4 +1,4 @@
-import { cards, detailCopy, research, ctf, ctfActivities, rubiya, team, honors, education } from './content.js?v=20261124-content';
+import { cards, detailCopy, research, ctf, ctfActivities, rubiya, team, honors, education } from './content.js?v=20261203-content';
 import { artStyles, renderTitleArt } from './title-art.js?v=20260930-ascii';
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);

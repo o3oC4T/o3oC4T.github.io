@@ -1,4 +1,4 @@
-import { profile, research, resumeHighlights, ctfActivities, education } from './content.js?v=20261124-content';
+import { profile, research, resumeHighlights, ctfActivities, education } from './content.js?v=20261203-content';
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const number = index => String(index + 1).padStart(2, '0');
@@ -32,6 +32,7 @@ const englishAwards = {
   'Digital Forensic Challenge (DFC) 2026': {
     result: 'Winner · Student Division', note: 'President’s Award, Korea Information Security Association',
   },
+  'ACDC 2026': { result: 'Runner-up', note: 'General division finals · Director’s Award, KISIA' },
   'INCOGNITO CTF QUALS 2026': { result: 'Top Excellence Award' },
   'KDFS 2026': { result: 'Encouragement Award', note: 'President’s Award, Korea Digital Forensics Association' },
   '2026 한국산업단지공단 모의 해킹메일 경진대회': {

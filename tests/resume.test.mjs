@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getResumeData, renderResume, resumeCopy } from '../docs/resume.js';
-import { profile, research, resumeHighlights, education } from '../docs/content.js?v=20261124-content';
+import { profile, research, resumeHighlights, education } from '../docs/content.js?v=20261203-content';
 
 test('Korean and English résumés retain identical records, source names, dates and research titles', () => {
   const before = JSON.stringify({ profile, research, resumeHighlights, education });
   for (const language of ['ko', 'en']) {
     const data = getResumeData(language);
     assert.equal(data.language, language);
-    assert.deepEqual([data.papers.length, data.achievements.length, data.activities.length, data.education.length], [2, 10, 5, 9]);
+    assert.deepEqual([data.papers.length, data.achievements.length, data.activities.length, data.education.length], [2, 11, 5, 9]);
     assert.deepEqual(data.papers.map(paper => [paper.title, paper.number]), research.map(paper => [paper.title, paper.number]));
     assert.deepEqual(data.achievements.map(record => record.sourceName), resumeHighlights.map(record => record.name));
     assert.deepEqual(data.achievements.map(record => record.featured), resumeHighlights.map(record => record.featured));
@@ -28,8 +28,10 @@ test('authorship, ranks and award categories translate without upgrading distinc
   const korean = getResumeData('ko'), english = getResumeData('en');
   assert.deepEqual(korean.papers.map(paper => paper.role), ['공동 제1저자', '공동 제2저자']);
   assert.deepEqual(english.papers.map(paper => paper.role), ['Co-First Author', 'Co-Second Author']);
-  assert.deepEqual(korean.achievements.map(record => record.result), ['결선 대상', '학생부문 우승', '7위', '3위', '3위', '4위', '최우수상', '장려상', '특상 · 1등', '우승 · 1위']);
-  assert.deepEqual(english.achievements.map(record => record.result), ['Grand Prize · Finals', 'Winner · Student Division', '7th place', '3rd place', '3rd place', '4th place', 'Top Excellence Award', 'Encouragement Award', 'Special Prize · 1st place', 'Winner · 1st place']);
+  assert.deepEqual(korean.achievements.map(record => record.result), ['결선 대상', '학생부문 우승', '준우승', '7위', '3위', '3위', '4위', '최우수상', '장려상', '특상 · 1등', '우승 · 1위']);
+  assert.deepEqual(english.achievements.map(record => record.result), ['Grand Prize · Finals', 'Winner · Student Division', 'Runner-up', '7th place', '3rd place', '3rd place', '4th place', 'Top Excellence Award', 'Encouragement Award', 'Special Prize · 1st place', 'Winner · 1st place']);
+  assert.equal(korean.achievements.find(record => record.sourceName === 'ACDC 2026').note, '일반부 결선 · KISIA 원장상');
+  assert.equal(english.achievements.find(record => record.sourceName === 'ACDC 2026').note, 'General division finals · Director’s Award, KISIA');
   for (const data of [korean, english]) {
     assert.ok(data.achievements.find(record => record.sourceName === 'DEFCON 34').note.includes('Jinddabi’s'));
     assert.ok(data.achievements.find(record => record.sourceName === 'Black Hat MEA 2026').note.includes('Naver cloud'));

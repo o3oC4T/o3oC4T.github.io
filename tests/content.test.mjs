@@ -27,12 +27,12 @@ test('personal contact information is exact; no assumed LinkedIn', () => {
   assert.equal(profile.discord, 'you_me._.');
   assert.equal(profile.linkedin, undefined);
 });
-test('November Notion additions preserve results, teams and award-granting organizations', () => {
+test('Notion updates preserve final results, teams and award-granting organizations', () => {
   const records = [...ctf, ...team, ...honors];
   const expected = [
     ['울산모의해킹대회', 'Final 대상', 'IR 부문 Finalist · 과학기술정보통신부 장관 및 부총리상'],
     ['HITCON 2026 CTF', '4th place', 'KHCA'],
-    ['ACDC 2026', 'Finalist', 'General division'],
+    ['ACDC 2026', '준우승', '일반부 결선 · KISIA 원장상'],
     ['Digital Forensic Challenge (DFC) 2026', '학생부문 우승', '한국정보보호협회장상'],
     ['KDFS 2026', '장려상', '한국디지털포렌식협회장상'],
     ['충청권 바이오헬스 경진대회', '우수상', '한국보건산업진흥원장상'],
@@ -58,10 +58,10 @@ test('organizing and union roles remain distinct and résumé highlights referen
   ]);
   assert.equal(ctfActivities[0].note, '포스텍·카이스트 학생대제전');
   assert.deepEqual(ctfActivities[1].clubs, ['o3o', 'ASC', 'SecurityFirst', 'SINE', 'SWUFORCE', 'Hacklipse', 'HASH', 'HacKHU', 'Whois(CheongA)', 'SecurityFACT', 'Grape', 'Security Factorial', 'SSG', 'HackerLogin', 'KUality', 'SSH', 'BLACKCAT']);
-  assert.equal(resumeHighlights.length, 10);
-  assert.equal(new Set(resumeHighlights).size, 10);
+  assert.equal(resumeHighlights.length, 11);
+  assert.equal(new Set(resumeHighlights).size, 11);
   for (const record of resumeHighlights) assert.ok([...ctf, ...team, ...honors].includes(record));
-  for (const name of ['울산모의해킹대회', 'Digital Forensic Challenge (DFC) 2026', 'HITCON 2026 CTF', 'KDFS 2026', 'DEFCON 34', 'MntcrlCTF 2026']) {
+  for (const name of ['울산모의해킹대회', 'Digital Forensic Challenge (DFC) 2026', 'ACDC 2026', 'HITCON 2026 CTF', 'KDFS 2026', 'DEFCON 34', 'MntcrlCTF 2026']) {
     assert.ok(resumeHighlights.some(record => record.name === name), name);
   }
 });

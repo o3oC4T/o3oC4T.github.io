@@ -1,8 +1,8 @@
-import { profile, icons, cards } from './content.js?v=20261124-content';
-import { renderResume, resumeCopy } from './resume.js?v=20261124-i18n';
+import { profile, icons, cards } from './content.js?v=20261203-content';
+import { renderResume, resumeCopy } from './resume.js?v=20261203-content';
 import { theme } from './theme.js';
 import { createCaptionScramble } from './caption-scramble.js?v=20260921-hover';
-import { renderDetailPage, updateDetailProgress } from './detail-pages.js?v=20261124-content';
+import { renderDetailPage, updateDetailProgress } from './detail-pages.js?v=20261203-content';
 import { mountTitleArt } from './title-art-effects.js?v=20260930-ascii';
 import { createTouchCursor } from './touch-cursor.js?v=20260930-cursor36';
 import { createArchiveLoader } from './loader.js?v=20260930-loader';

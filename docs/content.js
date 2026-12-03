@@ -1,5 +1,5 @@
 // Personal content from Yeong Choi's supplied Notion portfolio.
-// Synced 2026-11-24 from Portfolio (last edited 2026-11-23) and its KHCA club list.
+// Synced 2026-12-03 from Portfolio (last edited 2026-12-03) and its KHCA club list.
 // Unknown dates, placements, abstracts, and links are intentionally omitted.
 import { theme } from './theme.js';
 export const profile = {
@@ -50,7 +50,7 @@ export const ctf = [
   { name: 'INCOGNITO CTF QUALS 2026', result: '최우수상' },
   { name: 'HackTheon Sejong 2026', result: '우수상', note: 'Finalist · 한국과학기술정보연구원장상' },
   { name: 'CCE 2026', result: 'Finalist' },
-  { name: 'ACDC 2026', result: 'Finalist', note: 'General division' },
+  { name: 'ACDC 2026', result: '준우승', note: '일반부 결선 · KISIA 원장상', featured: true },
   { name: '대구사이버공격방어대회', result: 'Finalist' },
 ];
 
@@ -107,6 +107,7 @@ export const honors = [
 export const resumeHighlights = [
   '울산모의해킹대회',
   'Digital Forensic Challenge (DFC) 2026',
+  'ACDC 2026',
   'DEFCON 34',
   'Black Hat MEA 2026',
   'ASIS CTF Quals 2026',
