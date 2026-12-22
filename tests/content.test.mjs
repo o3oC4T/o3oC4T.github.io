@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { identifiers } from '../docs/assets/textures.js';
+import { dockPose } from '../docs/assets/dock-motion.js';
 import { profile, icons, cards, research, ctf, ctfActivities, rubiya, team, honors, resumeHighlights, education } from '../docs/content.js';
 
 test('six approved archive cards have matching icons and neon-pastel accents', () => {
@@ -65,13 +67,21 @@ test('organizing and union roles remain distinct and résumé highlights referen
     assert.ok(resumeHighlights.some(record => record.name === name), name);
   }
 });
-test('scene identity and rainbow slot are personalized, motion constants intact', async () => {
-  const scene = await readFile(new URL('../docs/assets/archive-scene.js', import.meta.url), 'utf8');
-  assert.ok(scene.includes('Y E O N G   C H O I'));
-  assert.ok(scene.includes('Y E O N G   C H O I       /       D F I R   ·   A I'));
-  assert.ok(scene.includes('Oe=_e.findIndex(e=>e.accent===`rainbow`)'));
-  assert.ok(scene.includes('flyOut:1.08,flyBack:1.05,cameraFocus:1.55'));
-  assert.ok(!scene.includes('M R I D U L'));
+test('each reader address is paired with the intended portfolio section', () => {
+  assert.deepEqual(Object.fromEntries(cards.map((card,i)=>[card.id,identifiers[i]])), {
+    research:'RES-01',ctf:'CTF-02',rubiyalab:'RUB-03','team-o3o':'O3O-04',honors:'HNR-05',education:'EDU-06',
+  });
+});
+test('the chip clears its neighbors, aligns over the port and finishes reading before entering', () => {
+  const poses = Array.from({length:101},(_,i)=>dockPose(i/100));
+  for (const pose of poses) {
+    if (pose.side > 0) assert.ok(pose.forward > .6);
+    if (pose.insert > 0) assert.equal(pose.side,1);
+    if (pose.step > 0) assert.equal(pose.insert,1);
+  }
+  assert.equal(poses[0].lift,0);
+  assert.equal(poses.at(-1).step,8);
+  assert.equal(poses.at(-1).enter,1);
 });
 test('idle helper text and footer links are absent; hover caption remains', async () => {
   const html = await readFile(new URL('../docs/index.html', import.meta.url), 'utf8');

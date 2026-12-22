@@ -1,0 +1,51 @@
+/* Keep all framing inside the renderer's actual viewport, including the
+   shorter mobile canvas above the existing swipe controls. */
+.archive-page .box-main {
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 67%, #2e2434 0%, #1b1621 45%, transparent 96%),
+    radial-gradient(ellipse 60% 65% at 50% 48%, #19131e, #0c0910);
+}
+.archive-page .box-main:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#dfc3f530 0.8px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 65% 40% at 50% 70%, #0005, transparent);
+  pointer-events: none;
+}
+.project-box > canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.project-box .box-caption {
+  z-index: 1;
+  bottom: 6%;
+}
+.archive-page[data-mobile='true'] .project-box > canvas {
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+.archive-page:has(.project-box[data-flight='true']) .minimal-header {
+  opacity: 0;
+  visibility: hidden;
+}
+.archive-page .minimal-header {
+  transition: opacity 0.22s;
+}
+.archive-page:has(.scene-about:not([inert])) .scene-about {
+  opacity: 1;
+  visibility: visible;
+}
+@media (max-width: 760px) {
+  .archive-page .box-main {
+    background: radial-gradient(ellipse 86% 28% at 50% 41%, #2c2334, #0c0910);
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .archive-page[data-mobile='true'] .project-box > canvas {
+    top: 48px;
+    height: calc(100% - 340px - env(safe-area-inset-bottom)) !important;
+  }
+}

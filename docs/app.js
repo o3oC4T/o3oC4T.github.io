@@ -28,6 +28,7 @@ const loader = createArchiveLoader($('.portfolio-loader'));
 const captionScramble = createCaptionScramble($('.box-caption'));
 captionScramble.set('', '', { animate: false });
 let selectCard, disposeScene, disposeDetailArt, opener, dialogKind;
+let refreshScene = () => {};
 let sceneFailed = false, finishedLoading = false, pickerIndex = 0;
 let pickerScrollTarget = null;
 let resumeLanguage = 'ko', printDocumentTitle;
@@ -38,6 +39,7 @@ const state = {
   onOpen: openCard,
   onHover(index) {
     state.hovered = index;
+    refreshScene();
     const card = cards[index];
     $('.box-caption').hidden = !card;
     captionScramble.set(card ? number(index) : '', card ? card.label : '', { animate: Boolean(card) });
@@ -101,6 +103,7 @@ function openDialog(kind, trigger) {
   dialogKind = kind;
   if (kind !== 'resume') dialog.removeAttribute('lang');
   state.paused = true;
+  refreshScene();
   page.dataset.homeIdle = 'false';
   dialog.className = kind === 'card' ? 'archive-detail terminal-detail' : `info-dialog ${kind}-dialog`;
   dialog.dataset.slot = 'dialog-content';
@@ -134,6 +137,7 @@ dialog.addEventListener('close', () => {
   requestAnimationFrame(() => {
     if (dialog.open) return;
     state.paused = false;
+    refreshScene();
     page.dataset.homeIdle = 'true';
   });
   if (opener?.isConnected) opener.focus({ preventScroll: true });
@@ -162,6 +166,7 @@ function aboutContent() {
 function setAbout(visible) {
   if (visible) captionScramble.finish();
   state.about = visible;
+  refreshScene();
   $$('.box-keyboard button').forEach(button => { button.disabled = visible; });
   $('.yc-logo').setAttribute('aria-expanded', String(visible));
   if (!visible) { about.setAttribute('aria-hidden', 'true'); about.inert = true; }
@@ -205,6 +210,7 @@ function openContact(trigger) {
 function updatePicker(index, scroll = true) {
   pickerIndex = Math.max(0, Math.min(cards.length - 1, index));
   state.mobileSelected = mobile.matches ? pickerIndex : null;
+  refreshScene();
   $('.picker-count').textContent = `${number(pickerIndex)} / 06`;
   $$('.mobile-picker-dots button').forEach((button, i) => {
     button.setAttribute('aria-pressed', String(i === pickerIndex));
@@ -222,6 +228,7 @@ function updatePicker(index, scroll = true) {
 function updateViewport() {
   page.dataset.mobile = String(mobile.matches);
   state.mobileSelected = mobile.matches ? pickerIndex : null;
+  refreshScene();
   $$('.box-keyboard button').forEach(button => { button.tabIndex = mobile.matches ? -1 : 0; });
   if (mobile.matches) setAbout(false);
 }
@@ -311,24 +318,21 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && state.about && !dialog.open) { setAbout(false); $('.yc-logo').focus(); }
 });
 
-// Retain the public reference renderer's geometry and motions, with personal identity/icons.
 async function initializeScene() {
   try {
     loader.mark('interface');
     const track = (promise, stage) => promise.then(value => { loader.mark(stage); return value; });
     const [{ createProjectBox }, { createProjectTexturePixels }] = await Promise.all([
-      track(import('./assets/archive-scene.js?v=20260921-pastel'), 'renderer'),
-      track(import('./assets/textures.js'), 'textures'),
-      track(document.fonts.ready, 'fonts'),
+      track(import('./assets/archive-scene.js?v=dock1'), 'renderer'),
+      track(import('./assets/textures.js?v=dock1'), 'textures'),
+      track(Promise.all([document.fonts.load('500 48px Manrope'), document.fonts.load('32px "JetBrains Mono"')]), 'fonts'),
     ]);
-    const image = new Image();
-    image.src = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><path fill="white" d="M5 2H14L20 8V22H5Z"/></svg>')}`;
-    await image.decode();
+    const paths = cards.map(card => icons[card.symbol].map(path => new Path2D(path)));
     loader.mark('icon');
     // Paint milestone updates before the CPU/GPU-heavy synchronous steps.
     const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     await nextPaint();
-    const pixels = createProjectTexturePixels();
+    const pixels = createProjectTexturePixels(cards, paths);
     loader.mark('surfaces');
     await nextPaint();
     disposeScene = createProjectBox(box, {
@@ -336,7 +340,9 @@ async function initializeScene() {
       getButtons: () => $$('.box-keyboard button'),
       onError: showSceneError,
       registerSelect: select => { selectCard = select; },
-    }, pixels, image);
+      registerRefresh: refresh => { refreshScene = refresh; },
+      onPick: updatePicker,
+    }, pixels);
     box.querySelector('canvas')?.addEventListener('webglcontextlost', event => {
       event.preventDefault(); showSceneError();
     }, { once: true });

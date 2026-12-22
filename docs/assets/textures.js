@@ -1,1 +1,153 @@
-function e(){function e(){let e=new Uint8Array(512*512*4),t=731,n=()=>(t=1664525*t+1013904223>>>0,t/4294967296);for(let t=0;t<512;t++){let r=n()*25;for(let i=0;i<512;i++){let a=n(),o=Math.sin(t*1.7+Math.sin(i*.015)*.18)*9,s=160+r+o+a*24,c=(t*512+i)*4;e[c]=e[c+1]=e[c+2]=s,e[c+3]=255}}return e}function t(){let e=2048,t=new Uint8Array(e*e*4),n=(e,t)=>{let n=Math.imul(e,374761393)+Math.imul(t,668265263);return n=Math.imul(n^n>>>13,1274126177),((n^n>>>16)>>>0)/4294967295},r=(e,t)=>{let r=Math.floor(e),i=Math.floor(t),a=e-r,o=t-i,s=a*a*(3-2*a),c=o*o*(3-2*o),l=n(r,i),u=n(r+1,i),d=n(r,i+1),f=n(r+1,i+1);return(l+(u-l)*s)*(1-c)+(d+(f-d)*s)*c};for(let i=0;i<e;i++)for(let a=0;a<e;a++){let o=183+r(a/240,i/240)*8+r(a/57+19.3,i/57+8.7)*4+n(a,i)*3,s=(i*e+a)*4;t[s]=t[s+1]=t[s+2]=o,t[s+3]=255}return t}return{brushed:e(),stone:t()}}export{e as createProjectTexturePixels};
+import { paintPastelSurface } from './pastel-surface.js';
+
+export const identifiers = ['RES-01', 'CTF-02', 'RUB-03', 'O3O-04', 'HNR-05', 'EDU-06'];
+
+export function surface(width, height, draw) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  draw(canvas.getContext('2d'), width, height);
+  return canvas;
+}
+
+function chipLabel(card, index, paths) {
+  return surface(512, 720, (ctx, w, h) => {
+    ctx.save();
+    ctx.scale(0.5, 1);
+    paintPastelSurface(ctx, index, card.accent);
+    ctx.restore();
+    const color = card.color;
+    const coat = ctx.createLinearGradient(0, 0, w * 0.68, h);
+    coat.addColorStop(0, color + '84');
+    coat.addColorStop(0.28, color + 'd9');
+    coat.addColorStop(0.51, color + 'a0');
+    coat.addColorStop(0.71, color + '38');
+    coat.addColorStop(1, color + 'c9');
+    if (card.accent !== 'rainbow') {
+      ctx.fillStyle = coat;
+      ctx.fillRect(0, 0, w, h);
+    }
+    // A diagonally cut, laser-etched label with a transparent routing pattern.
+    const ink = '#211d30';
+    ctx.fillStyle = ink;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(25, 635);
+    ctx.lineTo(25, 46);
+    ctx.quadraticCurveTo(25, 25, 46, 25);
+    ctx.lineTo(384, 25);
+    ctx.lineTo(487, 128);
+    ctx.lineTo(487, 635);
+    ctx.globalAlpha = 0.46;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.font = 'bold 39px "JetBrains Mono", monospace';
+    ctx.fillText(identifiers[index], 48, 84);
+    for (let i = 0; i < 7; i++) ctx.fillRect(284 + i * 14, 54, i % 3 === 0 ? 9 : 4, 31);
+    ctx.save();
+    ctx.translate(45, 148);
+    ctx.scale(5.95, 5.95);
+    ctx.lineWidth = 1.65;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    for (const path of paths) ctx.stroke(path);
+    ctx.restore();
+    ctx.font = 'bold 78px Manrope, sans-serif';
+    ctx.fillText(card.label, 43, 395, 426);
+    ctx.fillRect(48, 425, 414, 3);
+    ctx.globalAlpha = 0.44;
+    for (let i = 0; i < 9; i++) {
+      const x = 57 + i * 49,
+        dx = i % 2 === 0 ? 26 : -8,
+        y = 462 + (i % 3) * 18;
+      ctx.beginPath();
+      ctx.moveTo(x, 601);
+      ctx.lineTo(x, y + 53);
+      ctx.lineTo(x + dx, y + 26);
+      ctx.lineTo(x + dx, y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x + dx, y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#24212d';
+    ctx.fillRect(0, 570, w, h - 570);
+    const metal = ctx.createLinearGradient(0, 572, 0, h);
+    for (const [stop, c] of [
+      [0, '#9b6422'],
+      [0.14, '#f1ba53'],
+      [0.36, '#fff4bb'],
+      [0.55, '#e9b563'],
+      [0.88, '#ae762f'],
+      [1, '#f8d591'],
+    ])
+      metal.addColorStop(stop, c);
+    ctx.fillStyle = metal;
+    for (let i = 0; i < 9; i++) {
+      const y = i === 0 || i === 8 ? 582 : 596;
+      ctx.beginPath();
+      ctx.roundRect(36 + i * 50, y, 38, h - y + 4, 6);
+      ctx.fill();
+    }
+  });
+}
+
+export function createProjectTexturePixels(cards, paths) {
+  return cards.map((card, index) => chipLabel(card, index, paths[index]));
+}
+
+// Screen artwork is rasterized only when the selected chip or mount step changes.
+const pixelCat = [
+  '1100000000011',
+  '1110000000111',
+  '1111000001111',
+  '1111111111111',
+  '1111111111111',
+  '1100111110011',
+  '1100111110011',
+  '1111111111111',
+  '1111101011111',
+  '0111111111110',
+  '0011111111100',
+];
+export function displayImage(ctx, card, index, step) {
+  const tint = card?.color || '#ffb3df';
+  ctx.fillStyle = '#090811';
+  ctx.fillRect(0, 0, 1024, 236);
+  ctx.fillStyle = tint;
+  ctx.shadowBlur = 16;
+  ctx.shadowColor = tint + '88';
+  pixelCat.forEach((row, y) =>
+    [...row].forEach((v, x) => {
+      if (v === '1') ctx.fillRect(52 + x * 13, 46 + y * 13, 13, 13);
+    }),
+  );
+  ctx.font = '54px "JetBrains Mono", monospace';
+  ctx.fillText('Yeong@C4T ~ %', 282, 95);
+  ctx.font = 'bold 57px "JetBrains Mono", monospace';
+  const text = step >= 0 ? 'mount ' + identifiers[index] : card ? './' + card.id : './portfolio';
+  ctx.fillText(text, 282, 178);
+  if (step < 0) ctx.fillRect(296 + ctx.measureText(text).width, 133, 24, 50);
+  else {
+    ctx.font = '46px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.round((step * 100) / 8) + '%', 960, 94);
+    ctx.textAlign = 'left';
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = i < step ? tint : tint + '33';
+      ctx.fillRect(775 + i * 24, 133, 17, 48);
+    }
+  }
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = tint + '0f';
+  for (let y = 0; y < 236; y += 6) ctx.fillRect(0, y, 1024, 2);
+  const sheen = ctx.createLinearGradient(80, 0, 950, 220);
+  sheen.addColorStop(0, '#9da5e309');
+  sheen.addColorStop(0.72, '#859be905');
+  sheen.addColorStop(0.73, '#afbbfb12');
+  sheen.addColorStop(1, '#e9d8ff02');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, 1024, 236);
+}

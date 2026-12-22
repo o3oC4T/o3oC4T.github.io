@@ -2,7 +2,7 @@
 
 최영의 포트폴리오. [사이트 보기](https://o3oc4t.github.io/)
 
-선택한 레퍼런스의 3D 아카이브 상자, 카메라, 카드 등장·호버·열기·복귀 모션을 유지하고 개인 콘텐츠를 교체한 정적 사이트입니다. 카드에는 코드로 만든 홀로그래픽 파스텔 표면을 적용했고, 조명과 UI의 기본 강조색은 파스텔 핑크입니다. 디자인과 렌더러의 출처는 [CREDITS.md](CREDITS.md)에 명시했습니다.
+여섯 개의 홀로그램 메모리 칩을 3D 리더기에 꽂아 세부 페이지를 여는 정적 포트폴리오입니다. 칩을 클릭하거나 터치하면 앞쪽 슬롯에 삽입되고, 디스플레이에 읽기 진행률이 나타난 뒤 터미널이 열립니다. 페이지를 닫으면 칩이 원래 자리로 돌아갑니다. 모션 줄이기를 설정한 경우 이동을 생략합니다. 디자인과 라이브러리 출처는 [CREDITS.md](CREDITS.md)에 명시했습니다.
 
 ## 구성
 
@@ -49,7 +49,9 @@
 - `docs/touch-cursor.js`: 모바일의 원형 사진 터치 표시와 카드별 색 동기화
 - `docs/cursor-trail.js`: 이동 중에만 동작하는 4개의 원형 커서 잔상
 - `docs/styles.css`: 개인 콘텐츠 및 반응형 스타일
-- `docs/assets/archive-scene.js`: 개인화한 원본 3D 렌더러
+- `docs/assets/archive-scene.js`, `dock-motion.js`: 3D 카메라, 입력 처리, 칩 삽입·복귀 경로
+- `docs/assets/dock-model.js`, `textures.js`: 리더기와 칩 모델, 조명, 각인과 디스플레이
+- `docs/assets/three.js`: Three.js 모듈. 라이브러리를 변경할 때만 `npm run build:three`로 재생성
 - `docs/assets/pastel-surface.js`: 이미지 파일 없이 생성하는 홀로그래픽 카드 표면
 - `docs/assets/reference-*.css`: 유지한 원본 레이아웃 스타일
 
@@ -63,6 +65,8 @@ http://127.0.0.1:4173/ 에서 확인합니다. GitHub Pages는 `main` 브랜치�
 npm install
 npm test
 npx playwright install chromium
+# 서버 없이 test-results/C4T-Dock.html 생성 및 마우스·터치 입력 검증
+npm run test:dock
 # 로컬 서버를 실행한 상태에서
 npm run test:browser
 npm run test:caption
@@ -80,4 +84,4 @@ npm run test:resume
 
 모바일 선택기 검증은 실제 부드러운 스크롤을 사용해 화살표·점 선택·연속 클릭·스와이프·화면 크기 변경 중 선택 카드가 되돌아가지 않는지 확인합니다. 버튼 이동 중에는 목적지를 유지하며, 직접 스와이프할 때만 스크롤 위치에 맞춰 선택을 바꿉니다.
 
-기존 인물의 미디어·연락처·음악·애플리케이션 번들은 게시 폴더에서 제외했습니다. 원본 스냅샷은 Git 이력 및 로컬 `reference/retired-2026-09-21/`에서 복구할 수 있습니다. `scripts/download-reference.mjs`는 게시 파일을 덮어쓰지 않고 별도 `reference/download/`에 저장합니다. `scripts/personalize-scene.mjs`는 보관한 특정 버전의 원본 렌더러에서 개인화 변경을 재현하는 도구이며 일상적인 콘텐츠 수정에는 필요하지 않습니다.
+기존 인물의 미디어·연락처·음악·애플리케이션 번들은 게시 폴더에서 제외했습니다. 원본 스냅샷은 Git 이력 및 로컬 `reference/retired-2026-09-21/`에서 복구할 수 있습니다. `scripts/download-reference.mjs`는 별도 `reference/download/`에 저장합니다. `scripts/personalize-scene.mjs`는 이전 상자 형태의 렌더러를 재현하는 도구로 지금 실행하면 리더기 코드를 덮어씁니다.

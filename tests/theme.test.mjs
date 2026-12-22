@@ -34,14 +34,7 @@ test('published styles and renderer contain no original default lime', async () 
     assert.doesNotMatch(contents, /#c4f568|#c1ff52|#9ec541|#82a23f|cursor-lime\.png/i, file);
   }
 });
-test('all cards have procedural holographic faces and softened pastel hover colors', async () => {
-  const scene = await readFile(new URL('../docs/assets/archive-scene.js', import.meta.url), 'utf8');
-  assert.ok(scene.includes('paintPastelSurface(l,r,n)'));
-  assert.ok(scene.includes('iridescence:1'));
-  assert.ok(scene.includes('hoverTint * .12'));
-  assert.ok(scene.includes('hue:328'));
-  assert.ok(scene.includes('75% 84%'));
-  for (const color of theme.holographic) assert.ok(scene.includes(color));
+test('cursor tints match the six chip colors', async () => {
   for (const key of Object.keys(theme.colors)) {
     const cursor = await readFile(new URL(`../docs/assets/cursor-${key}.svg`, import.meta.url), 'utf8');
     assert.ok(cursor.includes(theme.colors[key]));
