@@ -98,20 +98,59 @@ export function createProjectTexturePixels(cards, paths) {
   return cards.map((card, index) => chipLabel(card, index, paths[index]));
 }
 
-// Screen artwork is rasterized only when the selected chip or mount step changes.
+// The profile cat's white bows, tabby blaze and sideways lick at LCD scale.
 const pixelCat = [
-  '1100000000011',
-  '1110000000111',
-  '1111000001111',
-  '1111111111111',
-  '1111111111111',
-  '1100111110011',
-  '1100111110011',
-  '1111111111111',
-  '1111101011111',
-  '0111111111110',
-  '0011111111100',
+  'aa.........................aa',
+  'aLaa.....................aaLa',
+  'aLpLaa.....aaaaaaa.....aaLpLa',
+  'aLppLLaaaaagggdgggaaaaaLLppLa',
+  'aLpppggggddggdddggddggggpppLa',
+  'aLgWWggWWgddgdddgddgWWggWWgLa',
+  'aLgWgWWgWgddggdggddgWgWWgWgLa',
+  'aLggWaaWgggdgggggdgggWaaWggLa',
+  '.agggWWggggggLwLggggggWWggga.',
+  '.aLgWggWggggLwwwLggggWggWgLa.',
+  '.aLWggggWggLwwwwwLggWggggWLa.',
+  '.aLggggggggLwwwwwLggggggggLa.',
+  '.aLggkkkgggLwwwwwLgggkkkggLa.',
+  'agggkWWkkggwwwwwwwggkWWkkggga',
+  'adggkWWkkkgwwwwwwwgkkWWkkggda',
+  'agLgkkkkkkLwwwwwwwLkkkkkkgLga',
+  'agggkrkkkkwwwwwwwwwkkkkrkggga',
+  'aLppLgrkkkwwwwwwwwwkkkrgLppLa',
+  '.apppwwwwwwwnnnnwtppwwwwpppa.',
+  '.aLLwwwwwwwwwnnntpptwwwwwLLa.',
+  '..aLwwwwwwwwwkrtttptwwwwwLa..',
+  '...aLwwwwwwwrttttttwwwwwLa...',
+  '....aaLwwwwwttttttwwwwLaa....',
+  '......aaLLwwwtttwwwLLaa......',
+  '........aaLLLLLLLLLaa........',
+  '..........aaaaaaaaa..........',
 ];
+
+const catSprites = new Map();
+function profileCat(tint) {
+  if (!catSprites.has(tint)) {
+    const palette = {
+      a: tint, L: '#d2cbd6', g: '#918c97', d: '#585360',
+      w: '#fff6eb', W: '#ffffff', k: '#130f1b', r: '#714950',
+      p: '#ffb6c7', n: '#ba5a75', t: '#f16a98',
+    };
+    const sprite = surface(pixelCat[0].length, pixelCat.length, (ctx) => {
+      pixelCat.forEach((row, y) => {
+        for (let x = 0; x < row.length; x++) {
+          if (row[x] === '.') continue;
+          ctx.fillStyle = palette[row[x]];
+          ctx.fillRect(x, y, 1, 1);
+        }
+      });
+    });
+    catSprites.set(tint, sprite);
+  }
+  return catSprites.get(tint);
+}
+
+// Screen artwork is rasterized only when the selected chip or mount step changes.
 export function displayImage(ctx, card, index, step) {
   const tint = card?.color || '#ffb3df';
   ctx.fillStyle = '#090811';
@@ -119,11 +158,11 @@ export function displayImage(ctx, card, index, step) {
   ctx.fillStyle = tint;
   ctx.shadowBlur = 16;
   ctx.shadowColor = tint + '88';
-  pixelCat.forEach((row, y) =>
-    [...row].forEach((v, x) => {
-      if (v === '1') ctx.fillRect(52 + x * 13, 46 + y * 13, 13, 13);
-    }),
-  );
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  const cat = profileCat(tint);
+  ctx.drawImage(cat, 34, 14, cat.width * 7, cat.height * 8);
+  ctx.restore();
   ctx.font = '54px "JetBrains Mono", monospace';
   ctx.fillText('Yeong@C4T ~ %', 282, 95);
   ctx.font = 'bold 57px "JetBrains Mono", monospace';
