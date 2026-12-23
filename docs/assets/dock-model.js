@@ -1,5 +1,5 @@
 import * as T from './three.js';
-import { surface, displayImage } from './textures.js?v=dock1';
+import { surface, displayImage } from './textures.js?v=adaptive1';
 
 export const pitch = 1.57;
 export const slotZ = 1.02;

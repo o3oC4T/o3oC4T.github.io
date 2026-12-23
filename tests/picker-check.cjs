@@ -68,6 +68,19 @@ const rendererProbe = `export function createProjectBox(box, controls) {
       assert.deepEqual(await page.evaluate(() => window.pickerTrace), [4, 3]);
       await page.setViewportSize({ width: 430, height: 932 });
       await settle(3);
+      for (const [width, height] of [[844, 390], [568, 320], [320, 568]]) {
+        await page.setViewportSize({ width, height });
+        await settle(3);
+        const picker = page.locator('.mobile-project-picker');
+        await picker.waitFor({ state: 'visible' });
+        const bounds = await picker.boundingBox();
+        const nav = await page.locator('.minimal-header nav').boundingBox();
+        assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= nav.y, 'Picker should fit above the navigation');
+        for (const target of await page.locator('.mobile-picker-controls button').all()) {
+          const rect = await target.boundingBox();
+          assert.ok(rect.x >= 0 && rect.x + rect.width <= width && rect.height >= 44, 'Keep every picker control reachable');
+        }
+      }
       await page.setViewportSize({ width: 390, height: 844 });
       await settle(3);
       console.log(`${reducedMotion}: rapid clicks, immediate reversal and resize preserve the requested card.`);

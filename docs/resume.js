@@ -1,4 +1,4 @@
-import { profile, research, resumeHighlights, ctfActivities, education } from './content.js?v=20261223';
+import { profile, research, resumeHighlights, ctfActivities, education } from './content.js?v=20261223b';
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const number = index => String(index + 1).padStart(2, '0');

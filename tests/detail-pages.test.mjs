@@ -132,7 +132,7 @@ test('detail styling is separately loaded, responsive, and respects reduced moti
   const html = await readFile(new URL('../docs/index.html', import.meta.url), 'utf8');
   const css = await readFile(new URL('../docs/detail-pages.css', import.meta.url), 'utf8');
   const app = await readFile(new URL('../docs/app.js', import.meta.url), 'utf8');
-  assert.match(html, /href="\/detail-pages.css\?v=chip2"/);
+  assert.match(html, /href="\/detail-pages\.css\?v=[\w-]+"/);
   assert.match(css, /aspect-ratio: var\(--title-art-ratio\)/);
   assert.doesNotMatch(css, /\.terminal-title-art\s*\{[^}]*\b(?:min-height|max-height):/);
   assert.match(css, /\.archive-detail\.terminal-detail\[open\]/);

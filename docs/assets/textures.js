@@ -1,4 +1,4 @@
-import { paintPastelSurface } from './pastel-surface.js';
+import { paintPastelSurface } from './pastel-surface.js?v=adaptive1';
 import { identifiers, profileCat } from './chip-identity.js';
 
 export { identifiers };

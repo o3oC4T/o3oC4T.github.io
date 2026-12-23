@@ -2,7 +2,7 @@
 // Passive touch events keep native scrolling and pinch-to-zoom intact.
 export function createTouchCursor(getAccent) {
   let marker, active = null, blocked = false, visible = false, timer = 0;
-  let x = 0, y = 0, target;
+  let x = 0, y = 0, target, previousAccent;
   function sync() {
     if (!visible) return;
     if (!marker) {
@@ -16,12 +16,15 @@ export function createTouchCursor(getAccent) {
     // A body overlay cannot render above a modal dialog's top layer.
     const host = document.querySelector('dialog[open]') || document.body;
     if (marker.parentElement !== host) host.append(marker);
-    const source = `/assets/cursor-${getAccent(target)}.svg?v=20260930-cursor36`;
-    if (marker.getAttribute('src') !== source) marker.src = source;
+    const accent = getAccent(target);
+    if (accent !== previousAccent) {
+      marker.src = `/assets/cursor-${accent}.svg?v=20260930-cursor36`;
+      previousAccent = accent;
+    }
     const left = Math.max(0, Math.min(innerWidth - 36, x - 18));
     const top = Math.max(0, Math.min(innerHeight - 36, y - 18));
     marker.style.transform = `translate3d(${left}px, ${top}px, 0)`;
-    marker.dataset.visible = 'true';
+    if (marker.dataset.visible !== 'true') marker.dataset.visible = 'true';
   }
   function hide() {
     clearTimeout(timer); timer = 0;

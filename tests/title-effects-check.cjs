@@ -25,6 +25,8 @@ const field = page => page.locator('.terminal-art-field').evaluate(canvas => can
       };
       await open();
       const button = page.locator('.terminal-art-button');
+      const speech = page.locator('.art-speech');
+      assert.ok(await speech.isHidden());
       assert.equal(await button.getAttribute('title'), null, 'No native hover tooltip on the art');
       const initial = await field(page);
       await page.waitForTimeout(300);
@@ -50,6 +52,20 @@ const field = page => page.locator('.terminal-art-field').evaluate(canvas => can
         await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
         await page.waitForTimeout(120);
         assert.ok(await maxAlpha() > restingAlpha + 20, 'Pointer intensifies nearby characters');
+        assert.equal(await speech.innerText(), 'Click the ASCII!');
+        assert.equal(await speech.evaluate(e => getComputedStyle(e).pointerEvents), 'none');
+        const first = await speech.boundingBox();
+        assert.ok(first.x > bounds.x + bounds.width / 2 && first.y + first.height < bounds.y + bounds.height / 2);
+        await page.mouse.move(bounds.x + bounds.width / 2 + 50, bounds.y + bounds.height / 2);
+        const moved = await speech.boundingBox();
+        assert.ok(Math.abs(moved.x - first.x - 50) < 1, 'Speech follows the mouse');
+        await page.mouse.move(0, 0);
+        assert.ok(await speech.isHidden());
+        await button.hover();
+        assert.ok(await speech.isVisible());
+      } else {
+        await button.dispatchEvent('pointerenter', { pointerType: 'touch' });
+        assert.ok(await speech.isHidden(), 'Touch never opens the mouse hint');
       }
       const previousStyle = await button.getAttribute('data-art-style');
       await button.evaluate(element => {
@@ -61,6 +77,7 @@ const field = page => page.locator('.terminal-art-field').evaluate(canvas => can
       await page.waitForFunction(() => document.querySelector('.terminal-art-button').dataset.artPhase === 'glitch');
       await page.waitForFunction(() => document.querySelector('.terminal-art-button').dataset.artPhase === 'idle');
       assert.notEqual(await button.getAttribute('data-art-style'), previousStyle);
+      assert.ok(await speech.isHidden(), 'Clicking the art dismisses the hint');
       assert.equal(await page.evaluate(() => {
         window.watchTiles.disconnect();
         return window.tileWrites;

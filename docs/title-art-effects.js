@@ -26,15 +26,32 @@ export function mountTitleArt(button) {
   if (!button) return () => {};
   const canvas = button.querySelector('canvas');
   const layer = button.querySelector('.terminal-art-layer');
+  const dialog = button.closest('dialog');
+  const speech = dialog.querySelector('.art-speech');
   const context = canvas.getContext('2d');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let reduced = motion.matches;
   const prefix = button.dataset.artPrefix;
   const title = button.dataset.artTitle;
   let styleIndex = artStyles.indexOf(button.dataset.artStyle);
-  let frame = 0, disposed = false, visible = true, width = 0, height = 0;
+  let frame = 0, idleTimer = 0, disposed = false, visible = true, width = 0, height = 0;
   let elapsed = 0, last = 0, dpr, sheet, shuffleState;
   let point, strength = 0;
+
+  // Anchor the tail to the 36px cat cursor, outside the clipped art canvas.
+  let rightLimit;
+  function positionSpeech({ clientX, clientY }) {
+    speech.classList.toggle('to-left', clientX > rightLimit);
+    speech.classList.toggle('below', clientY < 128);
+    speech.style.transform = `translate3d(${clientX}px,${clientY}px,0)`;
+  }
+  function enter(event) {
+    if (event.pointerType !== 'mouse' || event.buttons) return;
+    speech.hidden = false;
+    rightLimit = dialog.clientWidth - speech.offsetWidth - 24;
+    positionSpeech(event);
+  }
+  function hideSpeech() { speech.hidden = true; }
 
   function paint(seconds) {
     if (!context || !width || !height || !sheet) return;
@@ -77,27 +94,38 @@ export function mountTitleArt(button) {
     }
   }
 
-  function stop() { cancelAnimationFrame(frame); frame = 0; last = 0; }
+  function stop() {
+    cancelAnimationFrame(frame);
+    clearTimeout(idleTimer);
+    frame = idleTimer = last = 0;
+  }
   function canRun() { return Boolean(context) && !disposed && visible && !document.hidden && !reduced; }
+  function wake() {
+    if (frame || !canRun()) return;
+    clearTimeout(idleTimer);
+    idleTimer = 0;
+    frame = requestAnimationFrame(loop);
+  }
   function loop(now) {
     frame = 0;
     if (!canRun()) { button.dataset.artMotion = 'paused'; return; }
-    // Follow the display refresh while interacting. Idle waves need fewer paints.
-    if (!last || point || strength || shuffleState || now - last >= 32) {
-      const dt = last ? Math.min(.1, (now - last) / 1000) : 1 / 60;
-      elapsed += dt;
-      last = now;
-      if (point) {
-        strength += ((point.active ? 1 : 0) - strength) * (1 - Math.exp(-dt * 28));
-        if (!point.active && strength < .01) { strength = 0; point = null; }
-      }
-      paint(elapsed);
-      if (shuffleState) scramble(now);
+    const dt = last ? Math.min(.1, (now - last) / 1000) : 1 / 60;
+    elapsed += dt;
+    last = now;
+    if (point) {
+      strength += ((point.active ? 1 : 0) - strength) * (1 - Math.exp(-dt * 28));
+      if (!point.active && strength < .01) { strength = 0; point = null; }
     }
-    frame = requestAnimationFrame(loop);
+    paint(elapsed);
+    if (shuffleState) scramble(now);
+    // A stationary pointer only needs the slow background wave. Input wakes
+    // the next frame immediately, including while the idle timer is pending.
+    if (shuffleState || (point && (!point.active || strength < .99))) wake();
+    else idleTimer = setTimeout(wake, 60);
   }
   function sync() {
     stop();
+    if (!visible || document.hidden) hideSpeech();
     const running = canRun();
     button.dataset.artMotion = running ? 'running' : 'paused';
     if (running) frame = requestAnimationFrame(loop);
@@ -121,10 +149,16 @@ export function mountTitleArt(button) {
     paint(reduced ? 1.7 : elapsed);
   }
   function move(event) {
-    if (reduced) return;
+    if (event.type === 'pointerdown') hideSpeech();
+    else if (!speech.hidden && event.pointerType === 'mouse') positionSpeech(event);
+    if (!canRun()) return;
     point = { x: event.offsetX, y: event.offsetY, active: true };
+    wake();
   }
-  function leave() { if (point) point.active = false; }
+  function leave() {
+    hideSpeech();
+    if (point) { point.active = false; wake(); }
+  }
   function finishShuffle() {
     shuffleState = null;
     layer.innerHTML = renderTitleArt(title, artStyles[styleIndex], prefix);
@@ -132,6 +166,7 @@ export function mountTitleArt(button) {
     button.dataset.artPhase = 'idle';
   }
   function shuffle() {
+    hideSpeech();
     if (shuffleState || disposed) return;
     styleIndex = (styleIndex + 1) % artStyles.length;
     if (!canRun()) { finishShuffle(); return; }
@@ -139,6 +174,7 @@ export function mountTitleArt(button) {
     button.dataset.artPhase = 'glitch';
     paint(elapsed);
     scramble(shuffleState.start);
+    wake();
   }
   function motionChange() { reduced = motion.matches; sync(); }
   const resizeObserver = new ResizeObserver(resize);
@@ -150,9 +186,14 @@ export function mountTitleArt(button) {
   }, { rootMargin: '-72px 0px 0px', threshold: .65 });
   intersectionObserver.observe(button);
   button.addEventListener('click', shuffle);
+  button.addEventListener('pointerenter', enter);
   button.addEventListener('pointermove', move, { passive: true });
   button.addEventListener('pointerdown', move, { passive: true });
   button.addEventListener('pointerleave', leave);
+  button.addEventListener('pointercancel', leave);
+  dialog.addEventListener('scroll', hideSpeech, { passive: true });
+  window.addEventListener('blur', leave);
+  window.addEventListener('resize', hideSpeech);
   motion.addEventListener('change', motionChange);
   document.addEventListener('visibilitychange', sync);
   resize(); sync();
@@ -165,9 +206,15 @@ export function mountTitleArt(button) {
     disposed = true; stop();
     resizeObserver.disconnect(); intersectionObserver.disconnect();
     button.removeEventListener('click', shuffle);
+    button.removeEventListener('pointerenter', enter);
     button.removeEventListener('pointermove', move);
     button.removeEventListener('pointerdown', move);
     button.removeEventListener('pointerleave', leave);
+    button.removeEventListener('pointercancel', leave);
+    dialog.removeEventListener('scroll', hideSpeech);
+    window.removeEventListener('blur', leave);
+    window.removeEventListener('resize', hideSpeech);
+    hideSpeech();
     motion.removeEventListener('change', motionChange);
     document.removeEventListener('visibilitychange', sync);
     button.dataset.artMotion = 'disposed';

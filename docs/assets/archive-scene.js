@@ -1,5 +1,5 @@
 import * as T from './three.js';
-import { buildDock, pitch, rackZ, slotZ } from './dock-model.js';
+import { buildDock, pitch, rackZ, slotZ } from './dock-model.js?v=adaptive1';
 import { clamp, ease, dockPose } from './dock-motion.js';
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -21,7 +21,9 @@ export function createProjectBox(box, controls, images) {
     point = new T.Vector3();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
-  const raised = chips.map(() => 0);
+  const raised = chips.map((_, i) => Number(i === state.mobileSelected));
+  let bufferWidth = 0, bufferHeight = 0, slowFrames = 0, lowPower = false;
+  let pendingPointer = null;
   let frame,
     lastTime,
     width = 0,
@@ -38,14 +40,30 @@ export function createProjectBox(box, controls, images) {
   }
 
   function resize() {
+    lowPower = false;
+    slowFrames = 0;
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     if (!width || !height) return;
-    // Bound fill rate even on high-density phones and external displays.
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(3300000 / (width * height))));
-    renderer.setSize(width, height, false);
     camera.aspect = width / height;
     request();
+  }
+
+  // Only resize the drawing buffer when switching quality tiers. CSS size,
+  // camera projection and hit testing always use the full viewport.
+  function sizeBuffer(moving, compact, dt) {
+    if (moving && !lowPower) {
+      slowFrames = dt > 38 ? slowFrames + 1 : 0;
+      if (slowFrames >= 3) lowPower = true;
+    } else slowFrames = 0;
+    const motionBudget = compact ? 480000 : 1250000;
+    const budget = moving ? motionBudget * (lowPower ? .56 : 1) : 3300000;
+    const ratio = Math.min(devicePixelRatio, moving ? 1.5 : 2, Math.sqrt(budget / (width * height)));
+    const w = Math.floor(width * ratio), h = Math.floor(height * ratio);
+    if (w === bufferWidth && h === bufferHeight) return;
+    renderer.setDrawingBufferSize(width, height, ratio);
+    bufferWidth = w;
+    bufferHeight = h;
   }
 
   function pick(event) {
@@ -84,13 +102,11 @@ export function createProjectBox(box, controls, images) {
   }
   function pointerMove(event) {
     if (!interactive() || event.pointerType === 'touch') return;
-    const i = pick(event);
-    tilt.tx = mouse.x;
-    tilt.ty = mouse.y;
-    hover(i < 0 ? null : i);
+    pendingPointer = event;
     request();
   }
   function leave() {
+    pendingPointer = null;
     tilt.tx = tilt.ty = 0;
     if (!journey) hover(null);
     request();
@@ -117,6 +133,7 @@ export function createProjectBox(box, controls, images) {
   }
   function select(index, trigger) {
     if (!interactive() || !chips[index]) return;
+    pendingPointer = null;
     if (state.mobileSelected !== null) controls.onPick(index);
     journey = {
       index,
@@ -180,13 +197,23 @@ export function createProjectBox(box, controls, images) {
       lastTime = null;
       return;
     }
-    const dt = lastTime == null ? 16 : Math.min(85, now - lastTime);
+    // Keep the flight close to wall-clock time on slower devices while
+    // retaining every phase, even after a long frame.
+    const dt = lastTime == null ? 16 : Math.min(210, now - lastTime);
     lastTime = now;
     const compact = state.mobileSelected !== null;
     const instant = reduced.matches;
+    // High-polling mice may send several moves per frame. Pick only once.
+    if (pendingPointer && interactive()) {
+      const i = pick(pendingPointer);
+      pendingPointer = null;
+      tilt.tx = mouse.x;
+      tilt.ty = mouse.y;
+      hover(i < 0 ? null : i);
+    }
     let running = false;
     function approach(from, to, speed) {
-      if (instant || Math.abs(to - from) < 0.001) return to;
+      if (instant || Math.abs(to - from) < 0.004) return to;
       running = true;
       return mix(from, to, 1 - Math.exp(-dt / speed));
     }
@@ -230,12 +257,14 @@ export function createProjectBox(box, controls, images) {
     updateDisplay(index, pose.step);
     knob.rotation.y = (index ?? 0) * 0.24;
     frameCamera(pose, compact);
+    sizeBuffer(!instant && (running || !!journey), compact, dt);
     renderer.render(scene, camera);
     if (!journey && !state.about) {
+      const left = canvas.offsetLeft, top = canvas.offsetTop;
       chips.forEach((chip, i) => {
         point.setFromMatrixPosition(chip.matrixWorld).project(camera);
-        buttons[i].style.setProperty('--card-x', `${((1 + point.x) * width) / 2 + canvas.offsetLeft}px`);
-        buttons[i].style.setProperty('--card-y', `${((1 - point.y) * height) / 2 + canvas.offsetTop}px`);
+        buttons[i].style.setProperty('--card-x', `${((1 + point.x) * width) / 2 + left}px`);
+        buttons[i].style.setProperty('--card-y', `${((1 - point.y) * height) / 2 + top}px`);
       });
     }
     if (!ready) {
@@ -243,7 +272,7 @@ export function createProjectBox(box, controls, images) {
       state.onReady();
     }
     if (journey) {
-      box.dataset.dockPhase =
+      const phase =
         journey.phase === 'eject'
           ? 'eject'
           : p < 0.25
@@ -253,6 +282,7 @@ export function createProjectBox(box, controls, images) {
               : p < 0.68
                 ? 'insert'
                 : 'read';
+      if (box.dataset.dockPhase !== phase) box.dataset.dockPhase = phase;
       if (p >= 1) {
         journey.phase = 'mounted';
         state.onOpen(journey.index, journey.trigger);

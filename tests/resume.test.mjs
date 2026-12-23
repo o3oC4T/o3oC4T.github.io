@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getResumeData, renderResume, resumeCopy } from '../docs/resume.js';
-import { profile, research, resumeHighlights, education } from '../docs/content.js?v=20261223';
+import { profile, research, resumeHighlights, education } from '../docs/content.js?v=20261223b';
 
 test('Korean and English résumés retain identical records, source names, dates and research titles', () => {
   const before = JSON.stringify({ profile, research, resumeHighlights, education });

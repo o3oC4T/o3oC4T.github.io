@@ -1,4 +1,4 @@
-import { profile, cards, icons, detailCopy, research, ctf, ctfActivities, rubiya, team, honors, education } from './content.js?v=20261223';
+import { profile, cards, icons, detailCopy, research, ctf, ctfActivities, rubiya, team, honors, education } from './content.js?v=20261223b';
 import { artStyles, renderTitleArt } from './title-art.js?v=chip2';
 import { identifiers } from './assets/chip-identity.js';
 import { hologram, posterPrint } from './detail-art.js';
@@ -156,7 +156,8 @@ export function renderDetailPage(index) {
     <div class="terminal-status" aria-hidden="true">
       <span class="terminal-status-host">[Yeong@C4T]</span><span>${identifiers[index]} / ${escape(card.label)}</span>
       <span class="terminal-status-progress"><span class="terminal-meter">░░░░░░░░</span><span class="terminal-percent">00%</span></span>
-    </div>`;
+    </div>
+    <span class="art-speech" lang="en" aria-hidden="true" hidden>Click the ASCII!</span>`;
 }
 
 export function filterResults(button) {

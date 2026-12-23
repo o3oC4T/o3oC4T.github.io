@@ -7,8 +7,10 @@ const palette = theme.holographic.map(rgb);
 // or per-frame texture generation is needed; the physical material adds iridescence.
 export function paintPastelSurface(context, index, accent) {
   const canvas = document.createElement('canvas');
-  canvas.width = 768;
-  canvas.height = 540;
+  // Only the continuous foil gradient is sampled here. Lettering, icons and
+  // contacts are drawn at full label resolution after the gradient is scaled.
+  canvas.width = 320;
+  canvas.height = 225;
   const pixels = canvas.getContext('2d');
   const image = pixels.createImageData(canvas.width, canvas.height);
   const tint = rgb(theme.colors[accent] || theme.accent);

@@ -13,7 +13,7 @@ const renderer = 'export function createProjectBox(box, controls) { const state 
     page.setDefaultTimeout(10000);
     page.on('pageerror', error => errors.push(error.message));
     await page.route('**/assets/archive-scene.js*', route => route.fulfill({ contentType: 'text/javascript', body: renderer }));
-    await page.route('**/assets/textures.js', route => route.fulfill({ contentType: 'text/javascript', body: 'export function createProjectTexturePixels() { return {}; }' }));
+    await page.route('**/assets/textures.js*', route => route.fulfill({ contentType: 'text/javascript', body: 'export function createProjectTexturePixels() { return {}; }' }));
     await page.goto(base);
     await page.waitForFunction(() => !document.querySelector('.portfolio-loader'));
     return page;

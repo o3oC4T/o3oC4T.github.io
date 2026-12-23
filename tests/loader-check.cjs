@@ -29,7 +29,7 @@ const textures = 'export function createProjectTexturePixels() { return {}; }';
         await gate;
         await route.fulfill({ contentType: 'text/javascript', body: renderer });
       });
-      await page.route('**/assets/textures.js', route => route.fulfill({ contentType: 'text/javascript', body: textures }));
+      await page.route('**/assets/textures.js*', route => route.fulfill({ contentType: 'text/javascript', body: textures }));
       await page.goto(base, { waitUntil: 'domcontentloaded' });
       const progress = page.getByRole('progressbar', { name: 'Opening the archive', exact: true });
       await page.waitForFunction(() => document.querySelector('.loader-progress').getAttribute('aria-valuenow') === '30');
@@ -66,7 +66,7 @@ const textures = 'export function createProjectTexturePixels() { return {}; }';
       const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
       page.on('pageerror', error => errors.push(error.message));
       await page.route('**/assets/archive-scene.js*', route => failure === 'download' ? route.abort() : route.fulfill({ contentType: 'text/javascript', body: renderer }));
-      await page.route('**/assets/textures.js', route => route.fulfill({ contentType: 'text/javascript', body: textures }));
+      await page.route('**/assets/textures.js*', route => route.fulfill({ contentType: 'text/javascript', body: textures }));
       await page.goto(base, { waitUntil: 'domcontentloaded' });
       if (failure !== 'download') {
         await page.waitForFunction(() => Boolean(window.__failLoader));

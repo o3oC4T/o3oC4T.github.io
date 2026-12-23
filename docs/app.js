@@ -1,11 +1,11 @@
-import { profile, icons, cards } from './content.js?v=20261223';
-import { renderResume, resumeCopy } from './resume.js?v=20261223';
+import { profile, icons, cards } from './content.js?v=20261223b';
+import { renderResume, resumeCopy } from './resume.js?v=20261223b';
 import { theme } from './theme.js';
 import { createCaptionScramble } from './caption-scramble.js?v=20260921-hover';
-import { renderDetailPage, updateDetailProgress, filterResults } from './detail-pages.js?v=chip2';
+import { renderDetailPage, updateDetailProgress, filterResults } from './detail-pages.js?v=20261223b';
 import { profileCat } from './assets/chip-identity.js';
-import { mountTitleArt } from './title-art-effects.js?v=chip2';
-import { createTouchCursor } from './touch-cursor.js?v=20260930-cursor36';
+import { mountTitleArt } from './title-art-effects.js?v=adaptive1';
+import { createTouchCursor } from './touch-cursor.js?v=adaptive1';
 import { createArchiveLoader } from './loader.js?v=20260930-loader';
 import { createCursorTrail } from './cursor-trail.js?v=20261223';
 
@@ -24,7 +24,8 @@ const box = $('.project-box');
 const dialog = $('#portfolio-dialog');
 const about = $('#about-scene');
 const pickerRail = $('.mobile-picker-rail');
-const mobile = matchMedia('(max-width: 760px)');
+const picker = $('.mobile-project-picker');
+const mobile = matchMedia('(max-width: 760px), (min-width:761px) and (max-width:1100px) and (max-height:540px) and (pointer:coarse)');
 const loader = createArchiveLoader($('.portfolio-loader'));
 const captionScramble = createCaptionScramble($('.box-caption'));
 captionScramble.set('', '', { animate: false });
@@ -215,6 +216,7 @@ function updatePicker(index, scroll = true) {
   pickerIndex = Math.max(0, Math.min(cards.length - 1, index));
   state.mobileSelected = mobile.matches ? pickerIndex : null;
   refreshScene();
+  picker.style.setProperty('--active-chip', cards[pickerIndex].color);
   $('.picker-count').textContent = `${number(pickerIndex)} / 06`;
   $$('.mobile-picker-dots button').forEach((button, i) => {
     button.setAttribute('aria-pressed', String(i === pickerIndex));
@@ -337,8 +339,8 @@ async function initializeScene() {
     loader.mark('interface');
     const track = (promise, stage) => promise.then(value => { loader.mark(stage); return value; });
     const [{ createProjectBox }, { createProjectTexturePixels }] = await Promise.all([
-      track(import('./assets/archive-scene.js?v=dock1'), 'renderer'),
-      track(import('./assets/textures.js?v=dock1'), 'textures'),
+      track(import('./assets/archive-scene.js?v=adaptive1'), 'renderer'),
+      track(import('./assets/textures.js?v=adaptive1'), 'textures'),
       track(Promise.all([document.fonts.load('500 48px Manrope'), document.fonts.load('32px "JetBrains Mono"')]), 'fonts'),
     ]);
     const paths = cards.map(card => icons[card.symbol].map(path => new Path2D(path)));

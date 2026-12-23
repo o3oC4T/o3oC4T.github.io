@@ -30,7 +30,7 @@ test('personal contact information is exact; no assumed LinkedIn', () => {
   assert.equal(profile.discord, 'you_me._.');
   assert.equal(profile.linkedin, undefined);
 });
-test('Honors highlights the three shared competition awards and the K-CTF department award', () => {
+test('Honors highlights the shared competitions, K-CTF, KDFS and the Chungcheong biohealth awards', () => {
   const shared = ['울산모의해킹대회', 'ACDC 2026', 'HackTheon Sejong 2026'];
   assert.deepEqual(honors.filter(award => ctf.some(event => event.name === award.name)).map(award => award.name), shared);
   for (const name of shared) {
@@ -40,6 +40,9 @@ test('Honors highlights the three shared competition awards and the K-CTF depart
   assert.deepEqual(honors.find(award => award.name === 'K-CTF'), {
     name: 'K-CTF', result: '인공지능 사이버보안학과장상', featured: true,
   });
+  for (const name of ['KDFS 2026', '충청권 바이오헬스 경진대회']) {
+    assert.equal(honors.find(award => award.name === name)?.featured, true, name);
+  }
   for (const list of [ctf, honors, team, resumeHighlights]) {
     assert.equal(new Set(list.map(item => item.name)).size, list.length);
   }
