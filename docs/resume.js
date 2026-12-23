@@ -1,4 +1,4 @@
-import { profile, research, resumeHighlights, ctfActivities, education } from './content.js?v=20261203-content';
+import { profile, research, resumeHighlights, ctfActivities, education } from './content.js?v=20261223';
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const number = index => String(index + 1).padStart(2, '0');
@@ -82,7 +82,7 @@ export function getResumeData(language = 'ko') {
       } : { ...englishAwards[record.name], ...(record.note?.startsWith('team ') ? { note: record.note.replace(/^team /, 'Team ') } : {}) }),
     })),
     activities: [
-      { name: 'RubiyaLAB', role: korean ? 'CTF 팀원' : 'CTF Member' },
+      { name: profile.ctfTeam, role: korean ? 'CTF 팀원' : 'CTF Member' },
       { name: 'Team o3o', role: korean ? '학술팀 · 리더' : 'Academic Team · Leader' },
       ...ctfActivities.map(activity => ({
         name: korean && activity.category === 'UNIVERSITY CLUB UNION' ? '대학 해킹 동아리 연합 KHCA' : activity.name,

@@ -101,7 +101,9 @@ test('research and team roles use numbered work entries; every result remains in
     }
     for (const index of [0, 2, 3, 4, 5]) assert.ok(!pages[index].includes(escape(activity.name)));
   }
-  assert.ok(pages[2].includes('def-cam CTF (D-CTF) Quals'));
+  assert.ok(pages[2].includes('<h3>RubiyaLAB Expedition</h3>'));
+  assert.doesNotMatch(pages[2], /원정대|DefCamp|def-cam|Team &amp; expedition/i);
+  assert.ok(pages[1].includes('DefCamp Capture the Flag (D-CTF) Quals'));
   assert.ok(pages[3].includes('Academic Team · <mark>Leader</mark>'));
   assert.ok(pages[4].includes('모두의 창업 1기'));
   assert.ok(pages[4].includes('제 9회 정보보호영재교육원 경진대회'));
@@ -130,7 +132,7 @@ test('detail styling is separately loaded, responsive, and respects reduced moti
   const html = await readFile(new URL('../docs/index.html', import.meta.url), 'utf8');
   const css = await readFile(new URL('../docs/detail-pages.css', import.meta.url), 'utf8');
   const app = await readFile(new URL('../docs/app.js', import.meta.url), 'utf8');
-  assert.match(html, /href="\/detail-pages.css\?v=20260930-ascii"/);
+  assert.match(html, /href="\/detail-pages.css\?v=chip2"/);
   assert.match(css, /aspect-ratio: var\(--title-art-ratio\)/);
   assert.doesNotMatch(css, /\.terminal-title-art\s*\{[^}]*\b(?:min-height|max-height):/);
   assert.match(css, /\.archive-detail\.terminal-detail\[open\]/);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getResumeData, renderResume, resumeCopy } from '../docs/resume.js';
-import { profile, research, resumeHighlights, education } from '../docs/content.js?v=20261203-content';
+import { profile, research, resumeHighlights, education } from '../docs/content.js?v=20261223';
 
 test('Korean and English résumés retain identical records, source names, dates and research titles', () => {
   const before = JSON.stringify({ profile, research, resumeHighlights, education });
@@ -16,6 +16,7 @@ test('Korean and English résumés retain identical records, source names, dates
     assert.deepEqual(data.education.map(item => Boolean(item.current)), education.map(item => Boolean(item.current)));
     assert.ok(data.education.every(item => item.school && item.course));
     assert.ok(data.activities.every(activity => activity.name && activity.role));
+    assert.ok(data.activities.some(activity => activity.name === 'RubiyaLAB Expedition'));
     assert.doesNotMatch(renderResume(language), /undefined|Bachelor|B\.Sc|Master|Ph\.?D|expected graduation|certified/i);
   }
   assert.equal(JSON.stringify({ profile, research, resumeHighlights, education }), before, 'Localization does not mutate shared content');

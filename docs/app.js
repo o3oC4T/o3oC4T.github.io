@@ -1,12 +1,13 @@
-import { profile, icons, cards } from './content.js?v=20261203-content';
-import { renderResume, resumeCopy } from './resume.js?v=20261203-content';
+import { profile, icons, cards } from './content.js?v=20261223';
+import { renderResume, resumeCopy } from './resume.js?v=20261223';
 import { theme } from './theme.js';
 import { createCaptionScramble } from './caption-scramble.js?v=20260921-hover';
-import { renderDetailPage, updateDetailProgress } from './detail-pages.js?v=20261203-content';
-import { mountTitleArt } from './title-art-effects.js?v=20260930-ascii';
+import { renderDetailPage, updateDetailProgress, filterResults } from './detail-pages.js?v=chip2';
+import { profileCat } from './assets/chip-identity.js';
+import { mountTitleArt } from './title-art-effects.js?v=chip2';
 import { createTouchCursor } from './touch-cursor.js?v=20260930-cursor36';
 import { createArchiveLoader } from './loader.js?v=20260930-loader';
-import { createCursorTrail } from './cursor-trail.js?v=20260930-trail';
+import { createCursorTrail } from './cursor-trail.js?v=20261223';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -111,6 +112,7 @@ function openDialog(kind, trigger) {
   dialog.scrollTop = 0;
   dialog.querySelector('[data-action="close"]')?.focus({ preventScroll: true });
   if (kind === 'card') {
+    dialog.querySelector('.terminal-avatar').append(profileCat(cards[state.projectIndex].color));
     disposeDetailArt = mountTitleArt(dialog.querySelector('.terminal-art-button'));
     requestAnimationFrame(() => updateDetailProgress(dialog));
   }
@@ -118,11 +120,13 @@ function openDialog(kind, trigger) {
 }
 
 let detailScrollFrame;
-dialog.addEventListener('scroll', () => {
+function scheduleDetailProgress() {
   if (dialogKind !== 'card') return;
   cancelAnimationFrame(detailScrollFrame);
   detailScrollFrame = requestAnimationFrame(() => updateDetailProgress(dialog));
-}, { passive: true });
+}
+dialog.addEventListener('scroll', scheduleDetailProgress, { passive: true });
+window.addEventListener('resize', scheduleDetailProgress);
 
 function closeDialog() { if (dialog.open) dialog.close(); }
 dialog.addEventListener('close', () => {
@@ -160,7 +164,7 @@ function openCard(index, trigger) {
 }
 
 function aboutContent() {
-  return `<div class="about-eyebrow">ABOUT / YEONG CHOI</div><h2>최영<span class="about-english">Yeong Choi</span></h2><div class="yc-portrait"><img src="/assets/profile-cat.jpg" width="400" height="400" alt="최영의 고양이 프로필 사진" decoding="async"><small>FORENSICS · AI · CTF</small></div><p>고려대학교 인공지능사이버보안학과에 재학 중인 최영입니다. 디지털 포렌식과 사고 대응, AI를 중심으로 공부하고 연구합니다.</p><p>RubiyaLAB의 CTF 팀원이며, 학술팀 Team o3o와 대학 해킹 동아리 연합 KHCA의 리더로 활동하고 있습니다.</p>${tagList(['Korea Univ AICS', 'RubiyaLAB', 'Team o3o', 'KHCA'])}<div class="about-links"><a href="mailto:${profile.email}">Email ↗</a><a href="${profile.github}" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="${profile.instagram}" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div>`;
+  return `<div class="about-eyebrow">ABOUT / YEONG CHOI</div><h2>최영<span class="about-english">Yeong Choi</span></h2><div class="yc-portrait"><img src="/assets/profile-cat.jpg" width="400" height="400" alt="최영의 고양이 프로필 사진" decoding="async"><small>FORENSICS · AI · CTF</small></div><p>고려대학교 인공지능사이버보안학과에 재학 중인 최영입니다. 디지털 포렌식과 사고 대응, AI를 중심으로 공부하고 연구합니다.</p><p>${escape(profile.ctfTeam)} 팀원이며, 학술팀 Team o3o와 대학 해킹 동아리 연합 KHCA의 리더로 활동하고 있습니다.</p>${tagList(['Korea Univ AICS', profile.ctfTeam, 'Team o3o', 'KHCA'])}<div class="about-links"><a href="mailto:${profile.email}">Email ↗</a><a href="${profile.github}" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="${profile.instagram}" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div>`;
 }
 
 function setAbout(visible) {
@@ -292,7 +296,16 @@ document.addEventListener('click', async event => {
     return;
   }
   if (button.dataset.select !== undefined) { selectCard?.(Number(button.dataset.select), button); return; }
-  if (button.dataset.open !== undefined) return openCard(Number(button.dataset.open), button);
+  if (button.dataset.results) {
+    filterResults(button);
+    return scheduleDetailProgress();
+  }
+  if (button.dataset.open !== undefined) {
+    const tab = button.closest('.chip-switch');
+    openCard(Number(button.dataset.open), button);
+    if (tab) dialog.querySelector('.chip-switch [aria-current]')?.focus({ preventScroll: true });
+    return;
+  }
   if (button.dataset.picker !== undefined) return updatePicker(Number(button.dataset.picker));
   if (button.dataset.copy) {
     try {
@@ -302,6 +315,7 @@ document.addEventListener('click', async event => {
     return;
   }
   switch (button.dataset.action) {
+    case 'detail-top': dialog.scrollTop = 0; break;
     case 'about': openAbout(button); break;
     case 'close-about': setAbout(false); $('.yc-logo').focus(); break;
     case 'work': setAbout(false); break;

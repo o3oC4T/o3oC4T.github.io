@@ -5,6 +5,17 @@ import { extname } from 'node:path';
 import { theme } from '../docs/theme.js';
 
 const read = (path) => readFileSync('docs/' + path, 'utf8');
+const details = process.argv.includes('--details');
+// Only the detail preview inserts the first chip on startup. Eject returns to the dock.
+const autoInsert = details ? `<script>
+  const archive = document.querySelector('.archive-page');
+  const ready = new MutationObserver(() => {
+    if (archive.dataset.homeIdle !== 'true') return;
+    ready.disconnect();
+    archive.querySelector('[data-select="0"]').click();
+  });
+  ready.observe(archive, {attributes:true, attributeFilter:['data-home-idle']});
+</script>` : '';
 const types = { '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const asset = (path) => {
   const file = path.split('?')[0];
@@ -52,8 +63,9 @@ const html = read('index.html')
   .replace(/<script type="module"[^>]+><\/script>/, '')
   .replace(
     '</body>',
-    () => '<script>' + result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script') + '</script></body>',
+    () => autoInsert + '<script>' + result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script') + '</script></body>',
   );
 mkdirSync('test-results', { recursive: true });
-writeFileSync('test-results/C4T-Dock.html', html);
-console.log('test-results/C4T-Dock.html');
+const output = details ? 'test-results/C4T-Details.html' : 'test-results/C4T-Dock.html';
+writeFileSync(output, html);
+console.log(output);

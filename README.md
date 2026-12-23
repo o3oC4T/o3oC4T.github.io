@@ -9,10 +9,10 @@
 | 카드 | 내용 |
 | --- | --- |
 | Research | WISA 2026 포스터 2편과 저자 역할 |
-| CTF | 주요 보안 경진대회 성적 10건, POKA 운영과 KHCA 리더 활동 |
-| RubiyaLAB | CTF 팀 활동과 12개 대회 기록 |
+| CTF | 대회 성적 10건과 예선 참가 1건, POKA 운영과 KHCA 리더 활동 |
+| RubiyaLAB | RubiyaLAB Expedition 소속과 12개 대회 기록 |
 | Team o3o | 학술팀 리더 활동과 10개 대회 기록 |
-| Honors | 수상 10건 및 창업 프로그램 등 활동 |
+| Honors | CTF와 함께 표시하는 주요 수상 3건을 포함한 수상 14건 및 창업 프로그램 등 활동 |
 | Education | 2018년부터 현재까지 교육 이력 |
 
 소개, 인쇄 가능한 이력서, 이메일·Instagram·Discord·GitHub 연락처를 제공합니다. Discord는 ID 복사 방식이며 LinkedIn은 아직 등록하지 않았습니다. 별도의 텍스트 보기 모드는 없으며, 3D 화면을 불러오지 못하면 오류 안내와 새로고침 버튼을 표시합니다.

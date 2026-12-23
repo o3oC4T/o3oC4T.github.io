@@ -46,7 +46,7 @@ export const cellSize = { width: 6, height: 10 };
 const square = (x, y, w, h = w) => `M${x},${y}h${w}v${h}h-${w}Z`;
 const glyphPaths = {
   '█': square(0, 0, 6, 10),
-  '░': [[1,1],[4,4],[1,7]].map(([x,y]) => square(x,y,.9)).join(''),
+  '░': [[.4,0],[3.4,1.7],[.4,3.4],[3.4,5],[.4,6.7],[3.4,8.4]].map(([x,y]) => square(x,y,1.35)).join(''),
   '▒': [[0,0],[3,0],[1.5,2.5],[4.5,2.5],[0,5],[3,5],[1.5,7.5],[4.5,7.5]].map(([x,y]) => square(x,y,1.4)).join(''),
   '▓': square(0,0,6,10) + [[1,1],[4,3.5],[1,6],[4,8.5]].map(([x,y]) => square(x,y,1.1)).join(''),
   '▀': square(0,0,6,5), '▄': square(0,5,6,5),
@@ -81,17 +81,17 @@ export function titleArt(title, style = 'ansi') {
     if (!on) return;
     let glyph;
     if (style === 'figlet') {
-      const ramp = y < 3 ? ':' : y < 6 ? ':+:' : '+#';
+      const ramp = y < 3 ? '#+#' : y < 6 ? '+#+' : '#▓';
       glyph = ramp[(x + y) % ramp.length];
     } else if (style === 'rounded') {
-      glyph = !filled(x - 1,y) ? '▐' : !filled(x + 1,y) ? '▌' : '▓';
+      glyph = !filled(x - 1,y) ? '▐' : !filled(x + 1,y) ? '▓' : '█';
     } else if (style === 'halftone') {
-      glyph = y < 4 ? '▓' : y < 6 ? '▒' : y < 8 ? '░' : '▓';
+      glyph = y < 4 ? '█' : y < 6 ? '▓' : y < 8 ? '▒' : '▓';
       if (!filled(x - 1,y)) glyph = '▐';
       if (!filled(x,y - 1) && filled(x + 1,y)) glyph = '▄';
     } else if (style === 'shaded') {
-      glyph = ['█','█','▓','▓','▒','▒','░','▒','▓'][y - 1];
-      if (hash(x,y) === 0 && y > 2) glyph = '░';
+      glyph = ['█','█','▓','▓','▒','▒','▓','▓','█'][y - 1];
+      if (hash(x,y) === 0 && y > 2) glyph = '▒';
     } else {
       glyph = !filled(x,y - 1) ? '▄' : !filled(x,y + 1) ? '▀'
         : !filled(x - 1,y) ? '▒' : hash(x,y) < 3 ? '▓' : '█';
@@ -111,5 +111,3 @@ export function renderTitleArt(title, style, prefix) {
   const rows = art.lines.map((line, y) => `<g opacity="${(1 - y / art.rows * .35).toFixed(3)}">${[...line].map((glyph, x) => glyph === ' ' ? '' : `<use href="#${idFor(prefix,glyph)}" x="${x * 6}" y="${y * 10}" data-art-cell="${glyph}"/>`).join('')}</g>`).join('');
   return `<svg class="terminal-title-art" width="${art.width}" height="${art.height}" viewBox="0 0 ${art.width} ${art.height}" style="--title-art-ratio:${art.width / art.height}" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false"><defs>${definitions}</defs><g class="terminal-title-tiles">${rows}</g></svg>`;
 }
-
-export function glyphReference(prefix, glyph) { return `#${idFor(prefix,glyph)}`; }

@@ -1,6 +1,7 @@
 import { paintPastelSurface } from './pastel-surface.js';
+import { identifiers, profileCat } from './chip-identity.js';
 
-export const identifiers = ['RES-01', 'CTF-02', 'RUB-03', 'O3O-04', 'HNR-05', 'EDU-06'];
+export { identifiers };
 
 export function surface(width, height, draw) {
   const canvas = document.createElement('canvas');
@@ -96,58 +97,6 @@ function chipLabel(card, index, paths) {
 
 export function createProjectTexturePixels(cards, paths) {
   return cards.map((card, index) => chipLabel(card, index, paths[index]));
-}
-
-// The profile cat's white bows, tabby blaze and sideways lick at LCD scale.
-const pixelCat = [
-  'aa.........................aa',
-  'aLaa.....................aaLa',
-  'aLpLaa.....aaaaaaa.....aaLpLa',
-  'aLppLLaaaaagggdgggaaaaaLLppLa',
-  'aLpppggggddggdddggddggggpppLa',
-  'aLgWWggWWgddgdddgddgWWggWWgLa',
-  'aLgWgWWgWgddggdggddgWgWWgWgLa',
-  'aLggWaaWgggdgggggdgggWaaWggLa',
-  '.agggWWggggggLwLggggggWWggga.',
-  '.aLgWggWggggLwwwLggggWggWgLa.',
-  '.aLWggggWggLwwwwwLggWggggWLa.',
-  '.aLggggggggLwwwwwLggggggggLa.',
-  '.aLggkkkgggLwwwwwLgggkkkggLa.',
-  'agggkWWkkggwwwwwwwggkWWkkggga',
-  'adggkWWkkkgwwwwwwwgkkWWkkggda',
-  'agLgkkkkkkLwwwwwwwLkkkkkkgLga',
-  'agggkrkkkkwwwwwwwwwkkkkrkggga',
-  'aLppLgrkkkwwwwwwwwwkkkrgLppLa',
-  '.apppwwwwwwwnnnnwtppwwwwpppa.',
-  '.aLLwwwwwwwwwnnntpptwwwwwLLa.',
-  '..aLwwwwwwwwwkrtttptwwwwwLa..',
-  '...aLwwwwwwwrttttttwwwwwLa...',
-  '....aaLwwwwwttttttwwwwLaa....',
-  '......aaLLwwwtttwwwLLaa......',
-  '........aaLLLLLLLLLaa........',
-  '..........aaaaaaaaa..........',
-];
-
-const catSprites = new Map();
-function profileCat(tint) {
-  if (!catSprites.has(tint)) {
-    const palette = {
-      a: tint, L: '#d2cbd6', g: '#918c97', d: '#585360',
-      w: '#fff6eb', W: '#ffffff', k: '#130f1b', r: '#714950',
-      p: '#ffb6c7', n: '#ba5a75', t: '#f16a98',
-    };
-    const sprite = surface(pixelCat[0].length, pixelCat.length, (ctx) => {
-      pixelCat.forEach((row, y) => {
-        for (let x = 0; x < row.length; x++) {
-          if (row[x] === '.') continue;
-          ctx.fillStyle = palette[row[x]];
-          ctx.fillRect(x, y, 1, 1);
-        }
-      });
-    });
-    catSprites.set(tint, sprite);
-  }
-  return catSprites.get(tint);
 }
 
 // Screen artwork is rasterized only when the selected chip or mount step changes.

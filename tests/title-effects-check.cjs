@@ -52,10 +52,19 @@ const field = page => page.locator('.terminal-art-field').evaluate(canvas => can
         assert.ok(await maxAlpha() > restingAlpha + 20, 'Pointer intensifies nearby characters');
       }
       const previousStyle = await button.getAttribute('data-art-style');
+      await button.evaluate(element => {
+        window.tileWrites = 0;
+        window.watchTiles = new MutationObserver(changes => { window.tileWrites += changes.length; });
+        window.watchTiles.observe(element, { subtree: true, attributes: true, attributeFilter: ['href'] });
+      });
       if (mobile) await button.tap(); else await button.click();
       await page.waitForFunction(() => document.querySelector('.terminal-art-button').dataset.artPhase === 'glitch');
       await page.waitForFunction(() => document.querySelector('.terminal-art-button').dataset.artPhase === 'idle');
       assert.notEqual(await button.getAttribute('data-art-style'), previousStyle);
+      assert.equal(await page.evaluate(() => {
+        window.watchTiles.disconnect();
+        return window.tileWrites;
+      }), 0, 'Glitch frames do not rewrite individual SVG tiles');
       if (!mobile) {
         const bounds = await button.boundingBox();
         await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);

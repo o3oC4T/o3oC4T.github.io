@@ -13,10 +13,11 @@ test('six approved archive cards have matching icons and neon-pastel accents', (
 });
 test('provided research roles, record counts and dates are retained', () => {
   assert.deepEqual(research.map(p => [p.number, p.role]), [['202', 'Co-First Author'], ['200', 'Co-Second Author']]);
-  assert.equal(ctf.length, 10);
+  assert.equal(ctf.length, 11);
+  assert.deepEqual(ctf.find(record => record.name.includes('D-CTF')), { name: 'DefCamp Capture the Flag (D-CTF) Quals', result: '참가' });
   assert.equal(rubiya.length, 12);
   assert.equal(team.length, 10);
-  assert.equal(honors.length, 10);
+  assert.equal(honors.length, 14);
   assert.equal(education.length, 9);
   assert.equal(education[0].period, '2026 — 현재');
   assert.equal(rubiya.find(r => r.name === 'LilacCTF 2026').result, '21st place');
@@ -28,6 +29,20 @@ test('personal contact information is exact; no assumed LinkedIn', () => {
   assert.equal(profile.instagram, 'https://www.instagram.com/ilh_sh/');
   assert.equal(profile.discord, 'you_me._.');
   assert.equal(profile.linkedin, undefined);
+});
+test('Honors highlights the three shared competition awards and the K-CTF department award', () => {
+  const shared = ['울산모의해킹대회', 'ACDC 2026', 'HackTheon Sejong 2026'];
+  assert.deepEqual(honors.filter(award => ctf.some(event => event.name === award.name)).map(award => award.name), shared);
+  for (const name of shared) {
+    const event = ctf.find(item => item.name === name);
+    assert.deepEqual(honors.find(item => item.name === name), { ...event, featured: true });
+  }
+  assert.deepEqual(honors.find(award => award.name === 'K-CTF'), {
+    name: 'K-CTF', result: '인공지능 사이버보안학과장상', featured: true,
+  });
+  for (const list of [ctf, honors, team, resumeHighlights]) {
+    assert.equal(new Set(list.map(item => item.name)).size, list.length);
+  }
 });
 test('Notion updates preserve final results, teams and award-granting organizations', () => {
   const records = [...ctf, ...team, ...honors];
@@ -49,8 +64,8 @@ test('Notion updates preserve final results, teams and award-granting organizati
   ];
   for (const [name, result, note] of expected) {
     const matches = records.filter(record => record.name === name);
-    assert.equal(matches.length, 1, name);
-    assert.deepEqual([matches[0].result, matches[0].note], [result, note], name);
+    assert.ok(matches.length > 0, name);
+    for (const match of matches) assert.deepEqual([match.result, match.note], [result, note], name);
   }
   assert.ok(cards.find(card => card.id === 'team-o3o').meta.includes(`${team.length} Results`));
 });

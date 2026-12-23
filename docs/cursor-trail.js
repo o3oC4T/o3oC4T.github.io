@@ -9,7 +9,7 @@ const circles = [
 export function createCursorTrail(getAccent) {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let layer, dots = [], points = [], frame = 0, previousTime = 0, lastMovement = 0;
-  let position, target, activeTouch = null, blocked = false;
+  let position, target, previousAccent, activeTouch = null, blocked = false;
 
   function hide() {
     cancelAnimationFrame(frame);
@@ -21,8 +21,11 @@ export function createCursorTrail(getAccent) {
 
   function sync() {
     if (!layer || layer.hidden) return;
-    const source = `/assets/cursor-${getAccent(target)}.svg?v=20260930-cursor36`;
-    for (const dot of dots) if (dot.getAttribute('src') !== source) dot.src = source;
+    const accent = getAccent(target);
+    if (accent === previousAccent) return;
+    previousAccent = accent;
+    const source = `/assets/cursor-${accent}.svg?v=20260930-cursor36`;
+    for (const dot of dots) dot.src = source;
   }
 
   function animate(now) {

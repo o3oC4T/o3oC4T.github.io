@@ -39,6 +39,10 @@ const base = process.argv[2] || 'http://127.0.0.1:4173';
         assert.ok((await page.locator('.terminal-command').textContent()).includes(`./${card.id}`));
         assert.equal(await page.locator('.terminal-host').textContent(), 'Yeong@C4T');
         assert.equal(await page.locator('.terminal-status-host').textContent(), '[Yeong@C4T]');
+        assert.equal(await dialog.locator('.terminal-avatar canvas').count(), 1);
+        assert.equal(await dialog.locator('.chip-switch button').count(), cards.length);
+        assert.equal(await dialog.locator('.chip-switch [aria-current]').getAttribute('aria-label'), card.label);
+        assert.equal(await dialog.locator('.hologram .holo-object').count(), 1);
         assert.ok(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth + 1), `${card.label} overflow at ${width}px`);
         assert.ok(await page.locator('.terminal-title-art').evaluate(element => {
           const art = element.getBoundingClientRect(), bounds = element.parentElement.getBoundingClientRect();
@@ -58,11 +62,26 @@ const base = process.argv[2] || 'http://127.0.0.1:4173';
           }
         }
         if (width === 1280 || width === 390) await page.screenshot({ path: `test-results/detail-${card.id}-${width}.png` });
+        if (index >= 1 && index <= 4) {
+          const expected = recordsByCard[index].filter(record => index === 2 || index === 3
+            ? ['1st place', '2nd place', '3rd place'].some(rank => record.result.split(' · ').includes(rank))
+            : record.featured);
+          const toggle = dialog.locator('[data-results="selected"]');
+          await toggle.click();
+          assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+          assert.deepEqual(await dialog.locator('.terminal-history-row:visible h3').allTextContents(), expected.map(record => record.name));
+          await dialog.locator('[data-results="all"]').click();
+          assert.equal(await dialog.locator('.terminal-history-row:visible').count(), expectedRows);
+        }
         await dialog.evaluate(element => { element.scrollTop = element.scrollHeight; });
         await page.waitForFunction(() => document.querySelector('.terminal-percent').textContent === '100%');
         await page.locator('.terminal-navigation [data-open]').last().click();
         assert.equal(await page.locator('#dialog-title').textContent(), cards[(index + 1) % 6].label);
         assert.equal(await dialog.evaluate(element => element.scrollTop), 0);
+        const other = cards[(index + 4) % cards.length];
+        await dialog.locator('.chip-switch').getByRole('button', { name: other.label, exact: true }).click();
+        assert.equal(await page.locator('#dialog-title').textContent(), other.label);
+        assert.equal(await dialog.locator('.chip-switch [aria-current]').getAttribute('aria-label'), other.label);
         await page.getByRole('button', { name: 'Close project', exact: true }).click();
         assert.equal(await page.locator('dialog[open]').count(), 0);
         // The native close event restores focus asynchronously. Wait for the
